@@ -95,12 +95,14 @@ export interface Settings {
   privacyIdle: number;
   /** Cassetto aperto ('all' mostra ogni tool). */
   activeCategory: CategoryId | 'all';
+  /** Tipi di widget nascosti dal cassetto e dalla palette (quelli già sulla scrivania restano e funzionano). Vale per tutti gli spazi. */
+  hiddenWidgets: string[];
 }
 
 /** Minuti di inattività tra cui scegliere per la modalità privacy (0 = mai). */
 export const PRIVACY_IDLE_MINUTES = [0, 1, 2, 5, 10, 15, 30];
 
-export const DEFAULT_SETTINGS: Settings = { language: 'en', tilt: 1, physics: true, drawerStyle: 'tucked', categories: true, searchBar: false, searchKey: '\\', theme: 'warm', tourDone: false, timerSound: true, seenVersion: '', paletteKey: DEFAULT_PALETTE_KEY, privacyKey: DEFAULT_PRIVACY_KEY, privacyNotice: 'center', privacyOnLeave: false, privacyIdle: 0, activeCategory: 'all' };
+export const DEFAULT_SETTINGS: Settings = { language: 'en', tilt: 1, physics: true, drawerStyle: 'tucked', categories: true, searchBar: false, searchKey: '\\', theme: 'warm', tourDone: false, timerSound: true, seenVersion: '', paletteKey: DEFAULT_PALETTE_KEY, privacyKey: DEFAULT_PRIVACY_KEY, privacyNotice: 'center', privacyOnLeave: false, privacyIdle: 0, activeCategory: 'all', hiddenWidgets: [] };
 
 /** Un widget tolto di recente: si può rimettere dalle impostazioni (Dati). */
 export interface TrashedWidget {

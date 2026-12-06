@@ -6,13 +6,13 @@ Everything stays **on your computer**: no account, no cloud, no network access, 
 
 ## What's inside
 
-50 widgets in seven categories:
+57 widgets in seven categories:
 
-- **Notes** – sticky note (with drawing), notebook (markdown with a formatting toolbar), to-do, blackboard, goal of the day, journal, flashcards, board, snippets (one-click copy)
-- **Time** – clock, timer, focus timer (Pomodoro-style, with your own phase lengths and optional auto-start), stopwatch, calendar, world clock, countdown (with a “time left” view of the day, week, month and year), reminders with notifications, intervals, agenda (24 hours, half-hour slots)
-- **Numbers** – calculator, converter, counter, expenses, piggy bank, split the bill, progress, water
-- **Wellbeing** – habits, breathing, eye break, mood, gratitude, sleep, day streak, plant
-- **Links & images** – quick links, search, image, palette
+- **Notes** – sticky note (with drawing), notebook (markdown with a formatting toolbar), to-do (with a reusable-checklist option), blackboard, goal of the day, journal, flashcards, board (columns or priority matrix), snippets (one-click copy), reading list, word counter
+- **Time** – clock, timer, focus timer (Pomodoro-style, with your own phase lengths and optional auto-start), stopwatch, calendar, world clock (with a meeting planner), countdown (repeating dates, and a “time left” view of the day, week, month and year), reminders with notifications, intervals, agenda (24 hours, half-hour slots)
+- **Numbers** – calculator (basic, scientific, programmer, percentages and tips), table, converter, counter, expenses, piggy bank, split the bill, progress, water, value tracker (with a chart), generator (passwords, UUIDs, placeholder text)
+- **Wellbeing** – habits, workout (sets, reps, rest timer), breathing, eye break, mood, gratitude, sleep, day streak, plant
+- **Links & images** – quick links, search, image, palette, colour picker
 - **Layout** – label, container (widgets that only help organise the desk)
 - **Fun** – dice and coin, bubbles, sounds, 2048, memory, tic-tac-toe, lucky wheel, rain, fireplace
 
@@ -38,9 +38,15 @@ Quality-of-life touches:
 - **Space shortcuts** – Alt+1…9 jump to the space in that position.
 - **Space templates** – hover the ＋ next to the spaces: a small box offers *Blank* (the same as clicking ＋) and *From a template*, which lists the templates: *Study day*, *Planning*, *Wellbeing* and *Deep focus* come with the app, and you can **delete any of them** (✕; the default ones come back with Settings → Data → *Restore the default templates*) and **save the current space as a template** (its widgets with their sizes, places, containers and what is stuck together; optionally with what is written in them). Your templates are part of Export/Import, and the command palette lists them too.
 - **Confirmations** – questions like "Remove this pinned widget?" are shown by the app itself, not by the browser: Esc or a click outside cancels, and for risky actions the focus starts on *Cancel*.
-- **Quick tour** – on first run a short guided tour highlights the drawer, spaces and settings and explains moving, sticking and containers; replay it any time from Settings.
+- **Quick tour** – on first run a short guided tour (seven cards) highlights the drawer, spaces and settings and explains moving, sticking, containers, the command palette and undo; replay it any time from Settings.
 - **Search shortcut** – with the optional search bar in the centre, a key focuses it; the default is `\`, and you can pick another (even `Ctrl+K`) in Settings.
-- **Settings window** – the ⚙ in the bottom bar opens a window with categories (appearance, desk, privacy, sounds, data, language, about; the About page also has the quick tour and the changelog).
+- **Widget visibility** – Settings → *Widget visibility* lists every widget by category, all open, with a checkbox on each single widget (and one per category to hide or show the whole group, plus *Show all*). A hidden widget disappears from the drawers and the command palette, and a category with nothing left to show loses its tab; widgets already on your desk are untouched. It is a global setting, shared by all spaces and tabs.
+- **Calculator modes** – the select at the top of the Calculator switches between *Basic*, *Scientific* (sin, cos, tan in degrees or radians, √, x², xʸ, 1/x, ln, log, n!, π, e), *Programmer* (64-bit integers in HEX, DEC, OCT and BIN, with AND, OR, XOR, NOT and shifts) and *Percent & tip* (X% of a number, what percent, discounts, tip and split the bill).
+- **Reusable to-do** – the *Reusable* switch in the to-do footer turns *Remove done* into *Untick all*, so a list (packing, shopping, a checklist) can be used again and again; tasks tied to a Progress widget keep following it.
+- **Repeating countdown** – choose *Every week*, *Every month* or *Every year* under the date and the countdown moves to the next occurrence by itself (a 31st becomes the 28th in short months).
+- **Meeting planner** – in the World clock, *Meeting planner* shows what time it will be in every city when it is a given time in one of them, with the day before or after, and working hours (9–18) marked.
+- **Priority matrix** – the Board's *Priority matrix* view sorts its open cards into four quadrants (do first, schedule, delegate, eliminate) with a select on each card; ✓ sends a card to *Done*. The columns view is still there and the cards are shared.
+- **Settings window** – the ⚙ in the bottom bar opens a window with categories (appearance, desk, widget visibility, privacy, sounds, data, language, about; the About page also has the quick tour and the changelog).
 - **Per-space options** – the ⚙ next to the active space's name sets that space's tilt and search bar (or follows the global settings), shuffles the widget angles, renames the space and can lock every widget in it.
 - **Tilt** – a slider (0 = straight) instead of an on/off switch. Drag the small tab in a widget's bottom-left corner (the mirror of the resize tab) to tilt it by hand, within the same limits as the random angles.
 - **Pin** – the 📌 in a widget's title bar fixes it in place and size (it won't move, resize or fly off, and others won't snap to it). A pinned widget in a snapped group keeps the whole group still, and removing it asks first. *Lock space layout* (in the space's ⚙ menu) does it for every widget and also stops new widgets being added.

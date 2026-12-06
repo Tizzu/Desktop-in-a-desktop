@@ -18,6 +18,7 @@ import { matchesShortcut } from './core/shortcut';
 import { buildTemplate, listTemplates, templateFromSpace } from './core/templates';
 import type { Desk } from './core/store';
 import { getWidget, listWidgets } from './widgets';
+import { visibleTools } from './core/visibility';
 import type { WidgetDef } from './widgets/registry';
 import { createAutosaver, createDefaultData, createIdbStorage, readBackup } from './core/storage';
 import { reducer, type Action } from './core/store';
@@ -229,7 +230,7 @@ export function App() {
   };
   const commands: Commands = {
     data,
-    tools: listWidgets(),
+    tools: visibleTools(listWidgets(), data.settings.hiddenWidgets),
     labelOf,
     canUndo: history.canUndo,
     canRedo: history.canRedo,
@@ -256,6 +257,7 @@ export function App() {
         category={data.settings.activeCategory}
         onCategory={(activeCategory) => dispatch({ type: 'setSettings', patch: { activeCategory } })}
         locked={active.locked === true}
+        hidden={data.settings.hiddenWidgets}
         onDrop={(def, x, y, parent) =>
           !active.locked && dispatch({
             type: 'addWidget',

@@ -14,13 +14,13 @@ Upload `.output/desktop-in-a-desktop-<version>-chrome.zip`, built with `npm run 
 
 Turn your new tab into a desk you arrange yourself.
 
-Drag tools from the drawer bar at the top and drop them anywhere: 50 widgets in seven categories.
+Drag tools from the drawer bar at the top and drop them anywhere: 57 widgets in seven categories.
 
-• Notes – sticky notes (with drawing), markdown notebook with formatting buttons, to-do, blackboard, goal of the day, journal, flashcards, board, snippets (one-click copy)
-• Time – clock, timer, focus timer (your own phase lengths, optional auto-start), stopwatch, calendar, world clock, countdown (with a “time left” view of the day, week, month and year), reminders with notifications, agenda
-• Numbers – calculator, converter, counter, expenses, piggy bank, split the bill, water
-• Wellbeing – habits, breathing, eye break, mood, gratitude, sleep, plant
-• Links & images – quick links, search, image, palette
+• Notes – sticky notes (with drawing), markdown notebook with formatting buttons, to-do, blackboard, goal of the day, journal, flashcards, board (columns or priority matrix), snippets (one-click copy), reading list, word counter
+• Time – clock, timer, focus timer (your own phase lengths, optional auto-start), stopwatch, calendar, world clock (with a meeting planner), countdown (repeating dates, with a “time left” view of the day, week, month and year), reminders with notifications, agenda
+• Numbers – calculator (scientific, programmer, percentages and tips), table, converter, counter, expenses, piggy bank, split the bill, water, value tracker, generator
+• Wellbeing – habits, workout, breathing, eye break, mood, gratitude, sleep, plant
+• Links & images – quick links, search, image, palette, colour picker
 • Layout – label, container
 • Fun – dice and coin, bubbles, 2048, memory, tic-tac-toe, lucky wheel, rain, fireplace
 
@@ -30,6 +30,7 @@ Make it yours
 • Containers hold other tools and can be closed to a single bar
 • Calm bell sounds when timers end
 • Pin widgets in place, tilt them by hand, and give each space its own options
+• Hide the widgets you never use
 • Privacy mode: blur the whole page with one key
 • Throw things around with momentum, optional playful tilt
 • Five colour themes (or follow your system accent), English and Italian
@@ -39,7 +40,7 @@ Private by design: no account, no cloud, no analytics, no network access. Your d
 
 **Descrizione (italiano):**
 
-Trasforma la nuova scheda in una scrivania che disponi come vuoi. Trascina gli strumenti dalla barra in alto: 50 widget in sette categorie (note, tempo, numeri, benessere, link e immagini, disposizione, svago). Più spazi come schede, widget che si agganciano e si muovono insieme, contenitori che si chiudono, taccuino con barra di formattazione, widget che si fissano o si inclinano a mano, opzioni per ogni spazio, modalità privacy che sfoca la pagina con un tasto, temi, esportazione e importazione di tutto come file o testo da incollare, e una breve visita guidata al primo avvio. Nessun account, nessun cloud, nessuna analisi: i dati restano sul tuo computer. Software libero (MIT).
+Trasforma la nuova scheda in una scrivania che disponi come vuoi. Trascina gli strumenti dalla barra in alto: 57 widget in sette categorie (note, tempo, numeri, benessere, link e immagini, disposizione, svago). Più spazi come schede, widget che si agganciano e si muovono insieme, contenitori che si chiudono, taccuino con barra di formattazione, widget che si fissano o si inclinano a mano, opzioni per ogni spazio, modalità privacy che sfoca la pagina con un tasto, temi, esportazione e importazione di tutto come file o testo da incollare, e una breve visita guidata al primo avvio. Nessun account, nessun cloud, nessuna analisi: i dati restano sul tuo computer. Software libero (MIT).
 
 ## Privacy tab
 

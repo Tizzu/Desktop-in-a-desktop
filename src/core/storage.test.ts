@@ -29,7 +29,7 @@ describe('storage', () => {
     };
     const m = migrate(v1);
     expect(m.version).toBe(4);
-    expect(m.settings).toEqual({ language: 'en', tilt: 1, physics: true, drawerStyle: 'tucked', categories: true, searchBar: false, searchKey: '\\', theme: 'warm', tourDone: true, timerSound: true, seenVersion: '', paletteKey: 'Ctrl+Shift+k', privacyKey: 'Ctrl+Shift+h', privacyNotice: 'center', privacyOnLeave: false, privacyIdle: 0, activeCategory: 'all' });
+    expect(m.settings).toEqual({ language: 'en', tilt: 1, physics: true, drawerStyle: 'tucked', categories: true, searchBar: false, searchKey: '\\', theme: 'warm', tourDone: true, timerSound: true, seenVersion: '', paletteKey: 'Ctrl+Shift+k', privacyKey: 'Ctrl+Shift+h', privacyNotice: 'center', privacyOnLeave: false, privacyIdle: 0, activeCategory: 'all', hiddenWidgets: [] });
     expect(m.workspaces[0]!.widgets[0]!.rot).toBe(0);
   });
 

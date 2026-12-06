@@ -94,7 +94,7 @@ export async function settled(w: Locator) {
 // Le novità dell'ultima versione si mostrano solo a chi aggiorna: i dati di prova partono già "visti".
 const VERSION = JSON.parse(fs.readFileSync('package.json', 'utf8')).version as string;
 
-export const DEFAULT_SETTINGS = { language: 'en', tilt: true, physics: true, drawerStyle: 'tucked', categories: true, searchBar: false, searchKey: '\\', theme: 'warm', tourDone: true, timerSound: true, seenVersion: VERSION, privacyKey: 'Ctrl+Shift+h', privacyNotice: 'center', privacyOnLeave: false, privacyIdle: 0, activeCategory: 'all' };
+export const DEFAULT_SETTINGS = { language: 'en', tilt: true, physics: true, drawerStyle: 'tucked', categories: true, searchBar: false, searchKey: '\\', theme: 'warm', tourDone: true, timerSound: true, seenVersion: VERSION, privacyKey: 'Ctrl+Shift+h', privacyNotice: 'center', privacyOnLeave: false, privacyIdle: 0, activeCategory: 'all', hiddenWidgets: [] };
 
 export function appData(widgetList: unknown[], settings: Record<string, unknown> = {}) {
   return {

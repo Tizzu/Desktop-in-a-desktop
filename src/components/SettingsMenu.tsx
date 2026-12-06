@@ -6,18 +6,21 @@ import { DEFAULT_PALETTE_KEY, DEFAULT_PRIVACY_KEY, DEFAULT_SHORTCUT } from '../c
 import { appVersion } from '../core/version';
 import { exportFileName, exportJson, exportText, readImport, readImportText, type ImportResult } from '../core/backup';
 import { PRIVACY_IDLE_MINUTES, SCHEMA_VERSION, type AppData, type Settings } from '../core/types';
-import { getWidget } from '../widgets';
+import { getWidget, listWidgets } from '../widgets';
+import { CATEGORIES } from '../widgets/registry';
+import { setHidden, setManyHidden } from '../core/visibility';
 import { TEMPLATES } from '../core/templates';
 import { useConfirm } from './Confirm';
 import { ShortcutPicker } from './ShortcutPicker';
 
 const REPO = 'https://github.com/Tizzu/Desktop-in-a-desktop';
 
-type Cat = 'appearance' | 'desk' | 'privacy' | 'sounds' | 'data' | 'language' | 'about';
+type Cat = 'appearance' | 'desk' | 'widgets' | 'privacy' | 'sounds' | 'data' | 'language' | 'about';
 
 const CATS: { id: Cat; label: string; icon: string }[] = [
   { id: 'appearance', label: 'Appearance', icon: '🎨' },
   { id: 'desk', label: 'Desk', icon: '🪑' },
+  { id: 'widgets', label: 'Widget visibility', icon: '👁️' },
   { id: 'privacy', label: 'Privacy', icon: '🔒' },
   { id: 'sounds', label: 'Sounds', icon: '🔔' },
   { id: 'data', label: 'Data', icon: '💾' },
@@ -112,6 +115,53 @@ function Desk({ settings, set }: SectionProps) {
       />
       <p className="set-hint">{t('The palette finds widgets in every space, adds tools and switches space. Also: Ctrl+Z / Ctrl+Shift+Z undo and redo changes to the desk, Alt+1…9 switch space, and Ctrl+click on a widget\'s title bar selects it, to move several at once.')}</p>
       <p className="set-hint">{t('The search bar can also be shown or hidden for a single space, with the ⚙ next to its name.')}</p>
+    </>
+  );
+}
+
+/** Quali widget compaiono nel cassetto e nella palette: per categoria o uno a uno. Quelli già sulla scrivania non cambiano. */
+function WidgetVisibility({ settings, set }: SectionProps) {
+  const t = useT();
+  const hidden = settings.hiddenWidgets;
+  const all = listWidgets();
+  const count = all.filter((d) => hidden.includes(d.type)).length;
+  return (
+    <>
+      <p className="set-hint">{t('Choose which widgets show up in the drawers and in the command palette: a whole category with the box next to its name, or just the single widgets you do not like. Hiding one never removes the ones already on your desk, and it applies to every space.')}</p>
+      <div className="vis-head">
+        <span role="status">{count === 0 ? t('All widgets are shown') : t('{n} hidden', { n: count })}</span>
+        <button className="set-btn" disabled={count === 0} onClick={() => set({ hiddenWidgets: [] })}>{t('Show all')}</button>
+      </div>
+      {CATEGORIES.map((c) => {
+        const tools = all.filter((d) => d.category === c.id);
+        if (!tools.length) return null;
+        const off = tools.filter((d) => hidden.includes(d.type)).length;
+        const shown = tools.length - off;
+        return (
+          <details key={c.id} className="vis-cat" open>
+            <summary>
+              <input
+                type="checkbox"
+                aria-label={t('Show all in {category}', { category: t(c.label) })}
+                checked={off === 0}
+                ref={(el) => { if (el) el.indeterminate = off > 0 && shown > 0; }}
+                onClick={(e) => e.stopPropagation()}
+                onChange={(e) => set({ hiddenWidgets: setManyHidden(hidden, tools.map((d) => d.type), !e.target.checked) })}
+              />
+              <span aria-hidden>{c.icon}</span> {t(c.label)}
+              <small>{shown}/{tools.length}</small>
+              <span className="vis-chevron" aria-hidden>▾</span>
+            </summary>
+            <ul>
+              {tools.map((d) => (
+                <li key={d.type}>
+                  <Check label={`${d.icon} ${t(d.label)}`} checked={!hidden.includes(d.type)} onChange={(show) => set({ hiddenWidgets: setHidden(hidden, d.type, !show) })} />
+                </li>
+              ))}
+            </ul>
+          </details>
+        );
+      })}
     </>
   );
 }
@@ -340,6 +390,7 @@ export function SettingsMenu({ data, dispatch, onTour, onChangelog, onHide }: Pr
             <div className={`settings-content${cat === 'about' ? ' centered' : ''}`} id="set-panel" role="tabpanel" aria-labelledby={`set-tab-${cat}`}>
               {cat === 'appearance' && <Appearance settings={settings} set={set} />}
               {cat === 'desk' && <Desk settings={settings} set={set} />}
+              {cat === 'widgets' && <WidgetVisibility settings={settings} set={set} />}
               {cat === 'privacy' && <Privacy settings={settings} set={set} onHide={() => { close(); onHide(); }} />}
               {cat === 'sounds' && (
                 <>

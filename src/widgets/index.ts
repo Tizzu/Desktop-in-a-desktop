@@ -48,6 +48,13 @@ import './fireplace';
 import './label';
 import './container';
 import './snippets';
+import './sheetwidget';
+import './workoutwidget';
+import './trackerwidget';
+import './readlistwidget';
+import './generatorwidget';
+import './colorpicker';
+import './textstatswidget';
 // Widget solo locali (*.local.tsx): non sono nel repository (.gitignore) e restano fuori dalle build per lo Store (vedi wxt.config.ts).
 import.meta.glob('./*.local.tsx', { eager: true });
 export { getWidget, listWidgets } from './registry';

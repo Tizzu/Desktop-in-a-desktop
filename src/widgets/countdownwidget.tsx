@@ -1,4 +1,4 @@
-import { remaining } from './countdown';
+import { nextOccurrence, remaining, REPEATS, type Repeat } from './countdown';
 import { periods, type PeriodId } from './timeleft';
 import { useTick } from './timerCore';
 import { registerWidget, type WidgetProps } from './registry';
@@ -10,7 +10,11 @@ interface CountdownState {
   at: string;
   /** Vista: il conto alla rovescia, oppure quanto è trascorso di giorno, settimana, mese e anno. */
   view?: 'countdown' | 'timeleft';
+  /** Se la scadenza si ripete (compleanni, abbonamenti, bollette…): dopo la data passa alla prossima. */
+  repeat?: Repeat;
 }
+
+const REPEAT_LABELS: Record<Repeat, string> = { none: 'Does not repeat', weekly: 'Every week', monthly: 'Every month', yearly: 'Every year' };
 
 const PERIOD_LABELS: Record<PeriodId, string> = { day: 'Day', week: 'Week', month: 'Month', year: 'Year' };
 
@@ -18,7 +22,8 @@ function Countdown({ state, onChange }: WidgetProps<CountdownState>) {
   const t = useT();
   const timeLeft = state.view === 'timeleft';
   useTick(timeLeft || !!state.at, timeLeft ? 30_000 : 15_000);
-  const target = state.at ? new Date(state.at).getTime() : NaN;
+  const repeat = state.repeat ?? 'none';
+  const target = state.at ? nextOccurrence(new Date(state.at).getTime(), repeat, Date.now()) : NaN;
   const r = Number.isNaN(target) ? null : remaining(target, Date.now());
   const views = (
     <div className="cd-views" role="tablist">
@@ -62,6 +67,9 @@ function Countdown({ state, onChange }: WidgetProps<CountdownState>) {
       )}
       <div className="timer-note">{r?.past ? t('ago') : r ? t('to go') : ''}</div>
       <input type="datetime-local" value={state.at} aria-label={t('Date')} onChange={(e) => onChange({ ...state, at: e.target.value })} />
+      <select className="cd-repeat" value={repeat} aria-label={t('Repeat')} onChange={(e) => onChange({ ...state, repeat: e.target.value as Repeat })}>
+        {REPEATS.map((r) => <option key={r} value={r}>{t(REPEAT_LABELS[r])}</option>)}
+      </select>
     </div>
   );
 }
@@ -72,6 +80,6 @@ registerWidget({
   icon: '📅',
   category: 'time',
   defaultSize: { w: 310, h: 300 },
-  initialState: () => ({ label: '', at: '', view: 'countdown' }),
+  initialState: () => ({ label: '', at: '', view: 'countdown', repeat: 'none' }),
   Component: Countdown,
 });

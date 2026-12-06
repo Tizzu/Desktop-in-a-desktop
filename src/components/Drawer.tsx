@@ -6,6 +6,7 @@ import type { CategoryId, WidgetInstance } from '../core/types';
 import { CATEGORIES, listWidgets, type WidgetDef } from '../widgets/registry';
 import { WidgetPreview } from './WidgetPreview';
 import { useT } from '../core/i18n';
+import { effectiveCategory, visibleTools } from '../core/visibility';
 
 const SLOT_W = 132;
 const SLOT_H = 92;
@@ -31,9 +32,11 @@ interface Props {
   widgets: WidgetInstance[];
   /** Spazio con il layout bloccato: non si possono aggiungere widget. */
   locked?: boolean;
+  /** Tipi di widget nascosti (Impostazioni → Visibilità widget). */
+  hidden?: readonly string[];
 }
 
-export function Drawer({ canvasRef, onDrop, style, grouped, category, onCategory, widgets, locked = false }: Props) {
+export function Drawer({ canvasRef, onDrop, style, grouped, category, onCategory, widgets, locked = false, hidden = [] }: Props) {
   const t = useT();
   const trackRef = useRef<HTMLDivElement>(null);
   const [retracted, setRetracted] = useState('');
@@ -99,7 +102,7 @@ export function Drawer({ canvasRef, onDrop, style, grouped, category, onCategory
     setRetracted(hits.map((h) => h.dataset.type).join('|'));
   }, [canvasRef, style]);
 
-  useLayoutEffect(measure, [measure, widgets, category, grouped]);
+  useLayoutEffect(measure, [measure, widgets, category, grouped, hidden]);
   useEffect(() => {
     const track = trackRef.current, canvas = canvasRef.current;
     track?.addEventListener('scroll', measure, { passive: true });
@@ -118,7 +121,11 @@ export function Drawer({ canvasRef, onDrop, style, grouped, category, onCategory
   }, [measure, canvasRef]);
   const retractedSet = new Set(retracted ? retracted.split('|') : []);
 
-  const tools = listWidgets().filter((d) => !grouped || category === 'all' || d.category === category);
+  const visible = visibleTools(listWidgets(), hidden);
+  // Una categoria rimasta senza tool visibili non si mostra più: il cassetto aperto torna su "Tutti".
+  const shownCats = TABS.filter((c) => c.id === 'all' || visible.some((d) => d.category === c.id));
+  const current = effectiveCategory(category, visible);
+  const tools = visible.filter((d) => !grouped || current === 'all' || d.category === current);
 
   return (
     <div
@@ -136,12 +143,12 @@ export function Drawer({ canvasRef, onDrop, style, grouped, category, onCategory
     >
       {grouped && (
         <div className="drawer-cats" role="tablist" aria-label={t('Categories')}>
-          {TABS.map((c) => (
-            <button key={c.id} role="tab" aria-selected={c.id === category} aria-label={t(c.label)} title={t(c.label)} className={`cat${c.id === category ? ' on' : ''}`} onClick={() => onCategory(c.id)}>
+          {shownCats.map((c) => (
+            <button key={c.id} role="tab" aria-selected={c.id === current} aria-label={t(c.label)} title={t(c.label)} className={`cat${c.id === current ? ' on' : ''}`} onClick={() => onCategory(c.id)}>
               {c.icon}
             </button>
           ))}
-          <span className="cat-name">{t(TABS.find((c) => c.id === category)?.label ?? 'All')}</span>
+          <span className="cat-name">{t(TABS.find((c) => c.id === current)?.label ?? 'All')}</span>
         </div>
       )}
       <div className="drawer-track" ref={trackRef}>

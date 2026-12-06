@@ -178,7 +178,7 @@ test.describe('visita guidata', () => {
     await page.keyboard.press('ArrowLeft');
     await expect(tour(page)).toContainText('Your tools');
 
-    for (const title of ['Move, resize, remove', 'Stick widgets together', 'Containers', 'Spaces', 'Make it yours', 'That\'s it!']) {
+    for (const title of ['Move, resize, remove', 'Stick and nest widgets', 'Spaces', 'Find anything fast', 'Make it yours']) {
       await page.getByRole('button', { name: 'Next' }).click();
       await expect(tour(page)).toContainText(title);
     }

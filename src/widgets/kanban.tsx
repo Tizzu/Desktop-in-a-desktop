@@ -1,12 +1,19 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { moveCard, placeCard, type Columns } from './board';
+import { finishCard, matrix, moveCard, placeCard, QUADRANTS, setQuadrant, type Card, type Columns, type Quadrant } from './board';
 import { registerWidget, type WidgetProps } from './registry';
 import { useT } from '../core/i18n';
 
-interface KanbanState { cols: Columns }
+interface KanbanState { cols: Columns; /** Vista: le tre colonne, oppure la matrice di Eisenhower (urgente / importante). */ view?: 'columns' | 'matrix' }
 
 const TITLES = ['To do', 'In progress', 'Done'];
+/** Quadranti della matrice: nome e (nel titolo) il perché. */
+const QUADRANT_NAMES: { name: string; hint: string }[] = [
+  { name: 'Do first', hint: 'Important and urgent' },
+  { name: 'Schedule', hint: 'Important, not urgent' },
+  { name: 'Delegate', hint: 'Urgent, not important' },
+  { name: 'Eliminate', hint: 'Neither urgent nor important' },
+];
 const DRAG_FROM = 4; // px di spostamento prima che un clic diventi trascinamento
 
 interface Drag { id: string; text: string; x: number; y: number; w: number; dx: number; dy: number }
@@ -21,10 +28,11 @@ function Kanban({ state, onChange }: WidgetProps<KanbanState>) {
 
   const add = () => {
     if (!draft.trim()) return;
-    onChange({ cols: [[...state.cols[0], { id: crypto.randomUUID(), text: draft.trim() }], state.cols[1], state.cols[2]] });
+    onChange({ ...state, cols: [[...state.cols[0], { id: crypto.randomUUID(), text: draft.trim() }], state.cols[1], state.cols[2]] });
     setDraft('');
   };
-  const remove = (id: string) => onChange({ cols: state.cols.map((c) => c.filter((x) => x.id !== id)) as Columns });
+  const remove = (id: string) => onChange({ ...state, cols: state.cols.map((c) => c.filter((x) => x.id !== id)) as Columns });
+  const isMatrix = state.view === 'matrix';
 
   // Dove cadrebbe la carta: la colonna più vicina in orizzontale, e la posizione tra le sue carte (senza contare quella trascinata).
   const dropAt = (x: number, y: number, id: string): Drop => {
@@ -60,16 +68,55 @@ function Kanban({ state, onChange }: WidgetProps<KanbanState>) {
       window.removeEventListener('pointercancel', up);
       setDrag(null);
       setDrop(null);
-      if (moved && target) onChange({ cols: placeCard(state.cols, card.id, target.col, target.index) });
+      if (moved && target) onChange({ ...state, cols: placeCard(state.cols, card.id, target.col, target.index) });
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
   };
 
+  const sort = (id: string, value: string) => onChange({ ...state, cols: setQuadrant(state.cols, id, value === '' ? undefined : (Number(value) as Quadrant)) });
+  const matrixCard = (c: Card) => (
+    <div key={c.id} className="kanban-card matrix-card">
+      <span>{c.text}</span>
+      <div>
+        <select value={c.q ?? ''} aria-label={t('Quadrant of {text}', { text: c.text })} onChange={(e) => sort(c.id, e.target.value)}>
+          <option value="">{t('Not sorted')}</option>
+          {QUADRANTS.map((q) => <option key={q} value={q}>{t(QUADRANT_NAMES[q]!.name)}</option>)}
+        </select>
+        <button className="icon-btn" aria-label={t('Mark {text} as done', { text: c.text })} title={t('Done')} onClick={() => onChange({ ...state, cols: finishCard(state.cols, c.id) })}>✓</button>
+        <button className="icon-btn" aria-label={t('Delete')} onClick={() => remove(c.id)}>×</button>
+      </div>
+    </div>
+  );
+  const m = matrix(state.cols);
+
   return (
     <div className="kanban">
+      <div className="cd-views" role="tablist">
+        <button role="tab" aria-selected={!isMatrix} className={`chip${!isMatrix ? ' on' : ''}`} onClick={() => onChange({ ...state, view: 'columns' })}>{t('Columns')}</button>
+        <button role="tab" aria-selected={isMatrix} className={`chip${isMatrix ? ' on' : ''}`} onClick={() => onChange({ ...state, view: 'matrix' })}>{t('Priority matrix')}</button>
+      </div>
       <input value={draft} placeholder={t('New card and Enter…')} aria-label={t('New card')} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
+      {isMatrix ? (
+        <div className="kanban-matrix">
+          {m.unsorted.length > 0 && (
+            <section className="matrix-inbox" aria-label={t('Not sorted')}>
+              <h4>{t('Not sorted')} <small>{m.unsorted.length}</small></h4>
+              {m.unsorted.map(matrixCard)}
+            </section>
+          )}
+          <div className="matrix-grid">
+            {QUADRANTS.map((q) => (
+              <section key={q} aria-label={t(QUADRANT_NAMES[q]!.name)} title={t(QUADRANT_NAMES[q]!.hint)} className={`matrix-q q${q}`}>
+                <h4>{t(QUADRANT_NAMES[q]!.name)} <small>{m.quads[q].length}</small></h4>
+                {m.quads[q].map(matrixCard)}
+              </section>
+            ))}
+          </div>
+          <p className="timer-note matrix-axes">{t('Top: important · left: urgent. Finished cards are in Columns.')}</p>
+        </div>
+      ) : (
       <div className="kanban-cols" ref={colsEl}>
         {state.cols.map((col, ci) => {
           const cards = col.filter((c) => c.id !== drag?.id);
@@ -83,8 +130,8 @@ function Kanban({ state, onChange }: WidgetProps<KanbanState>) {
                   <div className="kanban-card" data-id={c.id} onPointerDown={(e) => startDrag(e, c)}>
                     <span>{c.text}</span>
                     <div>
-                      <button className="icon-btn" aria-label={t('Move left')} disabled={ci === 0} onClick={() => onChange({ cols: moveCard(state.cols, c.id, -1) })}>‹</button>
-                      <button className="icon-btn" aria-label={t('Move right')} disabled={ci === 2} onClick={() => onChange({ cols: moveCard(state.cols, c.id, 1) })}>›</button>
+                      <button className="icon-btn" aria-label={t('Move left')} disabled={ci === 0} onClick={() => onChange({ ...state, cols: moveCard(state.cols, c.id, -1) })}>‹</button>
+                      <button className="icon-btn" aria-label={t('Move right')} disabled={ci === 2} onClick={() => onChange({ ...state, cols: moveCard(state.cols, c.id, 1) })}>›</button>
                       <button className="icon-btn" aria-label={t('Delete')} onClick={() => remove(c.id)}>×</button>
                     </div>
                   </div>
@@ -95,6 +142,7 @@ function Kanban({ state, onChange }: WidgetProps<KanbanState>) {
           );
         })}
       </div>
+      )}
       {/* Il "fantasma" sta nel body: dentro il widget (che può essere inclinato) il posizionamento fisso sarebbe sbagliato. */}
       {drag && createPortal(<div className="kanban-ghost" style={{ left: drag.x - drag.dx, top: drag.y - drag.dy, width: drag.w }}>{drag.text}</div>, document.body)}
     </div>

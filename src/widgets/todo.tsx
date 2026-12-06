@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { registerWidget, type WidgetProps } from './registry';
 import { useT } from '../core/i18n';
 import { useConfirm } from '../components/Confirm';
+import { uncheckAll } from './checklist';
 
 interface Item { id: string; text: string; done: boolean; /** id del widget Progresso collegato */ progress?: string }
-interface TodoState { items: Item[] }
+interface TodoState { items: Item[]; /** Lista riutilizzabile: le voci fatte non si tolgono, si tolgono le spunte per ricominciare. */ reusable?: boolean }
 
 function Todo({ state, onChange, linkTask }: WidgetProps<TodoState>) {
   const t = useT();
@@ -15,11 +16,11 @@ function Todo({ state, onChange, linkTask }: WidgetProps<TodoState>) {
   const add = () => {
     const text = draft.trim();
     if (!text) return;
-    onChange({ items: [...state.items, { id: crypto.randomUUID(), text, done: false }] });
+    onChange({ ...state, items: [...state.items, { id: crypto.randomUUID(), text, done: false }] });
     setDraft('');
   };
   const patch = (id: string, p: Partial<Item>) =>
-    onChange({ items: state.items.map((i) => (i.id === id ? { ...i, ...p } : i)) });
+    onChange({ ...state, items: state.items.map((i) => (i.id === id ? { ...i, ...p } : i)) });
 
   return (
     <div className="todo">
@@ -45,15 +46,20 @@ function Todo({ state, onChange, linkTask }: WidgetProps<TodoState>) {
                 onClick={async () => { if (await ask(t('Open a progress widget beside this list and link it to this task?'), { confirm: t('Open') })) linkTask(i.id, i.text); }}
               >📈</button>
             )}
-            <button className="icon-btn" aria-label={t('Delete')} onClick={() => onChange({ items: state.items.filter((x) => x.id !== i.id) })}>×</button>
+            <button className="icon-btn" aria-label={t('Delete')} onClick={() => onChange({ ...state, items: state.items.filter((x) => x.id !== i.id) })}>×</button>
           </li>
         ))}
       </ul>
       <footer className="todo-foot">
-        <span>{state.items.length === 0 ? t('Nothing to do 🎉') : t('{n} to do', { n: left })}</span>
-        {state.items.some((i) => i.done) && (
-          <button className="chip" onClick={() => onChange({ items: state.items.filter((i) => !i.done) })}>{t('Remove done')}</button>
-        )}
+        <span>{state.items.length === 0 ? t('Nothing to do 🎉') : left === 0 && state.reusable ? t('All done 🎉') : t('{n} to do', { n: left })}</span>
+        <span className="todo-actions">
+          <button className={`chip${state.reusable ? ' on' : ''}`} aria-pressed={!!state.reusable} title={t('Reusable list: untick everything to start over, instead of removing what is done')} onClick={() => onChange({ ...state, reusable: !state.reusable })}>{t('Reusable')}</button>
+          {state.reusable ? (
+            <button className="chip" disabled={!state.items.some((i) => i.done && !i.progress)} onClick={() => onChange({ ...state, items: uncheckAll(state.items) })}>{t('Untick all')}</button>
+          ) : (
+            state.items.some((i) => i.done) && <button className="chip" onClick={() => onChange({ ...state, items: state.items.filter((i) => !i.done) })}>{t('Remove done')}</button>
+          )}
+        </span>
       </footer>
     </div>
   );

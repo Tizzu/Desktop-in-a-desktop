@@ -55,6 +55,7 @@ function migrateSettings(raw: unknown): Settings {
   // L'inclinazione era un sì/no, ora è una quantità da 0 a 1.
   const tilt: unknown = merged.tilt;
   merged.tilt = typeof tilt === 'boolean' ? (tilt ? 1 : 0) : isNum(tilt) ? Math.max(0, Math.min(1, tilt)) : DEFAULT_SETTINGS.tilt;
+  merged.hiddenWidgets = Array.isArray(merged.hiddenWidgets) ? [...new Set(merged.hiddenWidgets.filter((x): x is string => typeof x === 'string'))] : [];
   if (typeof merged.seenVersion !== 'string') merged.seenVersion = DEFAULT_SETTINGS.seenVersion;
   for (const k of ['physics', 'categories', 'searchBar', 'tourDone', 'timerSound', 'privacyOnLeave'] as const) if (typeof merged[k] !== 'boolean') merged[k] = DEFAULT_SETTINGS[k];
   return merged;

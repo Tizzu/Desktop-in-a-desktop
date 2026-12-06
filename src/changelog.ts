@@ -3,6 +3,19 @@ export interface Release { version: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.8.0',
+    items: [
+      'Widget visibility (Settings): hide the widgets you never use from the drawers and the command palette, one by one or a whole category; the ones already on your desk stay',
+      'New widgets: Table (sums and averages), Workout (sets, reps and rest timer), Value tracker (a number a day, with a chart), Reading list, Generator (passwords, UUIDs, placeholder text), Colour picker and Word counter',
+      'Calculator: scientific and programmer modes, plus percentages, discounts and tips',
+      'To-do: a Reusable option that unticks everything to start over (shopping, packing, checks)',
+      'Countdown: repeat a date every week, month or year (birthdays, bills…)',
+      'World clock: a meeting planner, to see what time it will be elsewhere when it is a given time here',
+      'Board: a priority matrix view (important / urgent) next to the columns',
+      'A shorter, refreshed quick tour that covers what is new since the first version',
+    ],
+  },
+  {
     version: '0.7.1',
     items: [
       'Fixed the Palette widget, which showed up broken and could not be removed',

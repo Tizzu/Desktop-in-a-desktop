@@ -33,15 +33,6 @@ const Snap = () => (
   </div>
 );
 
-const Box = () => (
-  <div className="tour-art tour-box" aria-hidden>
-    <div className="mock wide">
-      <div className="mock-bar"><span>📦 Work</span><b>✎ ▾ ×</b></div>
-      <div className="mock-inner"><div className="mock mini" /><div className="mock mini" /></div>
-    </div>
-  </div>
-);
-
 interface Props {
   onClose: () => void;
 }
@@ -55,28 +46,22 @@ export function Tour({ onClose }: Props) {
 
   const steps: Step[] = [
     { id: 'welcome', title: t('Welcome to your desk'), body: t('Desktop in a Desktop turns your new tab into a free-form desk of widgets. This one-minute tour shows how it works; you can skip it and replay it later from Settings.') },
-    { id: 'drawer', target: '.drawer-track', title: t('Your tools'), body: t('These are the widgets. Drag one from here and drop it anywhere on the desk. The icons on the left switch between categories.') },
+    { id: 'drawer', target: '.drawer-track', title: t('Your tools'), body: t('These are the widgets. Drag one from here and drop it anywhere on the desk. The icons on the left switch between categories, and in Settings → Widget visibility you can hide the ones you never use.') },
     {
       id: 'move',
       title: t('Move, resize, remove'),
-      body: t('Grab a widget by its title bar to move it (give it a flick and it keeps sliding). Drag the corner to resize it.'),
+      body: t('Grab a widget by its title bar to move it (give it a flick and it keeps sliding). Drag the corner to resize it. The ⋯ menu duplicates it, colours its bar or sends it to another space; Ctrl+Z undoes, and removed widgets wait in Settings → Data.'),
       art: <Anatomy labels={[t('Title bar: drag to move'), t('Corner: drag to resize'), t('Cross: remove')]} />,
     },
     {
       id: 'snap',
-      title: t('Stick widgets together'),
-      body: t('Bring one widget\'s edge close to another\'s and they snap together: from then on they move as one, whichever title bar you grab. Hover the join and press the broken chain to detach them. Hold Alt while dragging to avoid snapping, or Shift to slide a stuck widget along its edge and line it up.'),
+      title: t('Stick and nest widgets'),
+      body: t('Bring one widget\'s edge close to another\'s and they snap together and move as one; hover the join and press the broken chain to detach them. Hold Alt while dragging to avoid snapping, or Shift to slide along the edge. The Container (under Layout) holds other widgets: drop them inside.'),
       art: <Snap />,
     },
-    {
-      id: 'box',
-      title: t('Containers'),
-      body: t('The Container (under Layout) holds other widgets: drop them inside, take them out whenever you like. Rename it with the pencil, and close it with the arrow to hide everything inside.'),
-      art: <Box />,
-    },
-    { id: 'spaces', target: '.tabs', title: t('Spaces'), body: t('Each space is a separate desk, like browser tabs. Add one with the plus, double-click a name to rename it, and use the ⚙ next to the name for that space\'s own options.') },
-    { id: 'settings', target: '.settings-btn', title: t('Make it yours'), body: t('Colours, tilt, the search bar and its shortcut, privacy mode, language… and Export / Import to back up or share your desk, even as a text you can paste into a chat.') },
-    { id: 'done', title: t('That\'s it!'), body: t('You can replay this tour any time from Settings → Quick tour. Enjoy your desk.') },
+    { id: 'spaces', target: '.tabs', title: t('Spaces'), body: t('Each space is a separate desk, like browser tabs. Add one with the plus (hover it to start from a template), double-click a name to rename it, switch with Alt+1…9, and use the ⚙ next to the name for that space\'s own options.') },
+    { id: 'find', title: t('Find anything fast'), body: t('Press Ctrl+Shift+K (the default) to open the command palette: find a widget by its text in any space, add a tool, switch space, undo or redo.') },
+    { id: 'settings', target: '.settings-btn', title: t('Make it yours'), body: t('Colours, tilt, the search bar, privacy mode, language… and Export / Import to back up or share your desk. You can replay this tour any time from Settings → Quick tour. Enjoy your desk!') },
   ];
   const step = steps[i]!;
   const last = i === steps.length - 1;
