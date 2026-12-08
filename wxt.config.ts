@@ -26,8 +26,10 @@ export default defineConfig({
     // un'installazione si aggiorna sopra la precedente tenendo i dati. Non è un segreto. Il pacchetto per il Chrome
     // Web Store (`npm run zip:store`) non la include: lo Store assegna e gestisce l'ID da solo.
     ...(process.env.STORE_BUILD ? {} : { key: KEY }),
-    name: 'Desktop in a Desktop',
-    description: 'A desk of widgets for your new tab: notes, timers, trackers and more. Everything stays on your computer.',
+    // Nome e descrizione sono tradotti in public/_locales (il browser e lo Store scelgono in base alla lingua); l'interfaccia ha le sue traduzioni (src/core/i18n.it.ts).
+    default_locale: 'en',
+    name: '__MSG_extName__',
+    description: '__MSG_extDescription__',
     icons: { 16: 'icon/16.png', 32: 'icon/32.png', 48: 'icon/48.png', 96: 'icon/96.png', 128: 'icon/128.png' },
     permissions: ['storage', 'alarms', 'notifications', 'search'],
   },

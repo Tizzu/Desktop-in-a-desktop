@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Desktop in a Desktop",
+    "description": "Name of the extension (shown in the browser and in the store)."
+  },
+  "extDescription": {
+    "message": "A desk of widgets for your new tab: notes, timers, trackers and more. Everything stays on your computer.",
+    "description": "Short description (max 132 characters)."
+  }
+}

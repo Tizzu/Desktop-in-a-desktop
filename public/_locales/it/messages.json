@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Desktop in a Desktop",
+    "description": "Nome dell'estensione (mostrato nel browser e nello Store)."
+  },
+  "extDescription": {
+    "message": "Una scrivania di widget per la nuova scheda: note, timer, tracker e altro. Tutto resta sul tuo computer.",
+    "description": "Descrizione breve (massimo 132 caratteri)."
+  }
+}

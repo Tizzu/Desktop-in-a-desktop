@@ -6,6 +6,17 @@ import { expect, test } from '@playwright/test';
 const BUILD = path.resolve('.output/chrome-mv3');
 const manifest = JSON.parse(fs.readFileSync(path.join(BUILD, 'manifest.json'), 'utf8'));
 
+test('nome e descrizione sono tradotti (chrome.i18n): lingua di partenza e file per ogni lingua', () => {
+  expect(manifest.default_locale).toBe('en');
+  expect(manifest.name).toBe('__MSG_extName__');
+  expect(manifest.description).toBe('__MSG_extDescription__');
+  for (const lang of ['en', 'it']) {
+    const msgs = JSON.parse(fs.readFileSync(path.join(BUILD, '_locales', lang, 'messages.json'), 'utf8'));
+    expect(msgs.extName.message).toBeTruthy();
+    expect(msgs.extDescription.message.length).toBeLessThanOrEqual(132);
+  }
+});
+
 test('il manifest chiede solo i permessi necessari', () => {
   expect(manifest.manifest_version).toBe(3);
   expect([...manifest.permissions].sort()).toEqual(['alarms', 'notifications', 'search', 'storage']);

@@ -6,7 +6,7 @@ Everything stays **on your computer**: no account, no cloud, no network access, 
 
 ## What's inside
 
-57 widgets in seven categories:
+Widgets in seven categories:
 
 - **Notes** – sticky note (with drawing), notebook (markdown with a formatting toolbar), to-do (with a reusable-checklist option), blackboard, goal of the day, journal, flashcards, board (columns or priority matrix), snippets (one-click copy), reading list, word counter
 - **Time** – clock, timer, focus timer (Pomodoro-style, with your own phase lengths and optional auto-start), stopwatch, calendar, world clock (with a meeting planner), countdown (repeating dates, and a “time left” view of the day, week, month and year), reminders with notifications, intervals, agenda (24 hours, half-hour slots)

@@ -8,21 +8,21 @@ Upload `.output/desktop-in-a-desktop-<version>-chrome.zip`, built with `npm run 
 
 **Summary (max 132 chars):** A free-form desk of widgets for your new tab: notes, timers, trackers and more. Everything stays on your computer.
 
-**Category:** Productivity  **Language:** English (add Italian below)
+**Category:** Productivity  **Language:** English, Italian (the manifest has `_locales/en` and `_locales/it`; the long Italian description goes in the console)
 
 **Description:**
 
 Turn your new tab into a desk you arrange yourself.
 
-Drag tools from the drawer bar at the top and drop them anywhere: 57 widgets in seven categories.
+Drag tools from the drawer bar at the top and drop them anywhere on the desk. There are plenty to choose from, in seven categories, and you decide which ones show up.
 
-• Notes – sticky notes (with drawing), markdown notebook with formatting buttons, to-do, blackboard, goal of the day, journal, flashcards, board (columns or priority matrix), snippets (one-click copy), reading list, word counter
-• Time – clock, timer, focus timer (your own phase lengths, optional auto-start), stopwatch, calendar, world clock (with a meeting planner), countdown (repeating dates, with a “time left” view of the day, week, month and year), reminders with notifications, agenda
-• Numbers – calculator (scientific, programmer, percentages and tips), table, converter, counter, expenses, piggy bank, split the bill, water, value tracker, generator
-• Wellbeing – habits, workout, breathing, eye break, mood, gratitude, sleep, plant
-• Links & images – quick links, search, image, palette, colour picker
-• Layout – label, container
-• Fun – dice and coin, bubbles, 2048, memory, tic-tac-toe, lucky wheel, rain, fireplace
+• Notes – sticky notes (with drawing), a markdown notebook, to-do lists (and reusable checklists), flashcards, a journal, a board with columns or a priority matrix, and more for everything you want to keep in sight
+• Time – clocks, timers, a focus timer with phases of your own length, calendar, a world clock with a meeting planner, repeating countdowns, reminders that notify you, and an agenda
+• Numbers – calculators (scientific, programmer, percentages and tips), a table, converters, trackers and budgets, and small generators
+• Wellbeing – habits, workouts, breathing, mood, sleep and gentle tools to look after yourself
+• Links & images – quick links, search, pictures and colours
+• Layout – labels and containers
+• Fun – dice, games and ambient sounds for the breaks in between
 
 Make it yours
 • Several spaces, like tabs, each with its own set
@@ -30,7 +30,7 @@ Make it yours
 • Containers hold other tools and can be closed to a single bar
 • Calm bell sounds when timers end
 • Pin widgets in place, tilt them by hand, and give each space its own options
-• Hide the widgets you never use
+• Widget visibility: hide a whole category, or just the single widgets you never use
 • Privacy mode: blur the whole page with one key
 • Throw things around with momentum, optional playful tilt
 • Five colour themes (or follow your system accent), English and Italian
@@ -40,7 +40,29 @@ Private by design: no account, no cloud, no analytics, no network access. Your d
 
 **Descrizione (italiano):**
 
-Trasforma la nuova scheda in una scrivania che disponi come vuoi. Trascina gli strumenti dalla barra in alto: 57 widget in sette categorie (note, tempo, numeri, benessere, link e immagini, disposizione, svago). Più spazi come schede, widget che si agganciano e si muovono insieme, contenitori che si chiudono, taccuino con barra di formattazione, widget che si fissano o si inclinano a mano, opzioni per ogni spazio, modalità privacy che sfoca la pagina con un tasto, temi, esportazione e importazione di tutto come file o testo da incollare, e una breve visita guidata al primo avvio. Nessun account, nessun cloud, nessuna analisi: i dati restano sul tuo computer. Software libero (MIT).
+Trasforma la nuova scheda in una scrivania che disponi come vuoi.
+
+Trascina gli strumenti dalla barra in alto e lasciali dove preferisci. Ce ne sono tanti, in sette categorie, e scegli tu quali mostrare.
+
+• Note – note adesive (anche da disegnare), taccuino in markdown, liste di cose da fare (anche riutilizzabili), flashcard, diario, bacheca a colonne o a matrice delle priorità, e altro per tutto ciò che vuoi tenere sott'occhio
+• Tempo – orologi, timer, timer di concentrazione con fasi di durata a tua scelta, calendario, orologio mondiale con pianificatore di riunioni, conti alla rovescia che si ripetono, promemoria con notifica e agenda
+• Numeri – calcolatrici (scientifica, programmatore, percentuali e mance), tabella, convertitori, tracker e budget, piccoli generatori
+• Benessere – abitudini, allenamento, respirazione, umore, sonno e strumenti gentili per prenderti cura di te
+• Link e immagini – link rapidi, ricerca, immagini e colori
+• Disposizione – etichette e contenitori
+• Svago – dadi, giochi e suoni d'ambiente per le pause
+
+Rendila tua
+• Più spazi, come schede, ciascuno con i suoi widget e le sue opzioni
+• Widget che si agganciano e si muovono insieme, contenitori che si chiudono in una barra
+• Visibilità widget: nascondi una categoria intera o solo i singoli widget che non usi
+• Widget che si fissano o si inclinano a mano, lancio con inerzia
+• Modalità privacy: sfoca tutta la pagina con un tasto
+• Cinque temi di colore (o l'accento del sistema), interfaccia in italiano e in inglese
+• Esporta e importa tutto come file o come testo da incollare
+• Annulla e ripeti, cestino dei widget tolti, tavolozza dei comandi per cercare e aggiungere
+
+Privata per costruzione: nessun account, nessun cloud, nessuna analisi, nessun accesso alla rete. I dati restano nel profilo del tuo browser. Gratuita e open source (MIT): https://github.com/Tizzu/Desktop-in-a-desktop
 
 ## Privacy tab
 

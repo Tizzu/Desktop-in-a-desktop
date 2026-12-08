@@ -706,5 +706,6 @@ export const it: Record<string, string> = {
   "Countdown: repeat a date every week, month or year (birthdays, bills…)": "Conto alla rovescia: ripeti una data ogni settimana, mese o anno (compleanni, bollette…)",
   "World clock: a meeting planner, to see what time it will be elsewhere when it is a given time here": "Orologio mondiale: un pianificatore di riunioni, per vedere che ora sarà altrove quando qui è una certa ora",
   "Board: a priority matrix view (important / urgent) next to the columns": "Lavagna: una vista a matrice delle priorità (importante / urgente) accanto alle colonne",
+  "Nothing you will notice this time. Under the hood, the extension is now set up for translation: its name and description follow your browser language (English or Italian)": "Niente di visibile, questa volta. Sotto il cofano l'estensione è ora predisposta per le traduzioni: nome e descrizione seguono la lingua del browser (inglese o italiano)",
   "A shorter, refreshed quick tour that covers what is new since the first version": "Una visita guidata più breve e rinnovata, che copre le novità dalla prima versione",
 };

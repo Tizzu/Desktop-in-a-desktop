@@ -3,6 +3,12 @@ export interface Release { version: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.8.1',
+    items: [
+      'Nothing you will notice this time. Under the hood, the extension is now set up for translation: its name and description follow your browser language (English or Italian)',
+    ],
+  },
+  {
     version: '0.8.0',
     items: [
       'Widget visibility (Settings): hide the widgets you never use from the drawers and the command palette, one by one or a whole category; the ones already on your desk stay',
