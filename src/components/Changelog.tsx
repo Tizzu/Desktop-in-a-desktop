@@ -25,6 +25,7 @@ export function Changelog({ since, onClose }: { since: string; onClose: () => vo
   const block = (r: Release) => (
     <section key={r.version}>
       <h3>v{r.version}{r.version === appVersion() && <em>{t('current')}</em>}</h3>
+      {r.highlight && <p className="log-highlight">✨ {t(r.highlight)}</p>}
       <ul>{r.items.map((item) => <li key={item}>{t(item)}</li>)}</ul>
     </section>
   );

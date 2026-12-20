@@ -1,5 +1,6 @@
 import { openDB, type IDBPDatabase } from 'idb';
 import { THEMES } from './themes';
+import { FESTIVAL_IDS, SUMMER_SKIES, type FestivalId } from './festivals';
 import { isLang } from './i18n';
 import { DEFAULT_PALETTE_KEY, DEFAULT_PRIVACY_KEY, validShortcut } from './shortcut';
 import { TEMPLATES } from './templates';
@@ -55,9 +56,11 @@ function migrateSettings(raw: unknown): Settings {
   // L'inclinazione era un sì/no, ora è una quantità da 0 a 1.
   const tilt: unknown = merged.tilt;
   merged.tilt = typeof tilt === 'boolean' ? (tilt ? 1 : 0) : isNum(tilt) ? Math.max(0, Math.min(1, tilt)) : DEFAULT_SETTINGS.tilt;
+  if (!SUMMER_SKIES.includes(merged.summerSky)) merged.summerSky = DEFAULT_SETTINGS.summerSky;
+  merged.festivalsOff = Array.isArray(merged.festivalsOff) ? [...new Set(merged.festivalsOff.filter((x): x is FestivalId => FESTIVAL_IDS.includes(x as FestivalId)))] : [];
   merged.hiddenWidgets = Array.isArray(merged.hiddenWidgets) ? [...new Set(merged.hiddenWidgets.filter((x): x is string => typeof x === 'string'))] : [];
   if (typeof merged.seenVersion !== 'string') merged.seenVersion = DEFAULT_SETTINGS.seenVersion;
-  for (const k of ['physics', 'categories', 'searchBar', 'tourDone', 'timerSound', 'privacyOnLeave'] as const) if (typeof merged[k] !== 'boolean') merged[k] = DEFAULT_SETTINGS[k];
+  for (const k of ['physics', 'categories', 'searchBar', 'tourDone', 'timerSound', 'privacyOnLeave', 'festiveColors', 'festiveEffects'] as const) if (typeof merged[k] !== 'boolean') merged[k] = DEFAULT_SETTINGS[k];
   return merged;
 }
 

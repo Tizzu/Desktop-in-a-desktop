@@ -15,6 +15,8 @@ try {
 try {
   const theme = localStorage.getItem('theme');
   if (theme) document.documentElement.dataset.theme = theme;
+  const festival = localStorage.getItem('festival');
+  if (festival) document.documentElement.dataset.festival = festival;
 } catch { /* storage non disponibile */ }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

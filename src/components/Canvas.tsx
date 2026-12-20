@@ -1,3 +1,5 @@
+import { Festive } from './Festive';
+import type { Festival } from '../core/festivals';
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type PointerEvent } from 'react';
 import type { Action } from '../core/store';
 import type { Link, Settings, Workspace, WidgetInstance } from '../core/types';
@@ -340,12 +342,16 @@ interface Props {
   spaces: { id: string; name: string }[];
   /** Widget da far risaltare un attimo (trovato dalla palette). */
   flashId?: string;
+  /** Festa in corso, se l'animazione è accesa: dietro i widget cadono le sue particelle. */
+  festival?: Festival | null;
+  /** Sole o luna, per le vacanze estive. */
+  sky?: 'sun' | 'moon';
 }
 
 // Sovrapposizione minima (px) perché la barra fissa si consideri coperta: ignora gli angoli dei widget inclinati.
 const COVER_TOLERANCE = 6;
 
-export const Canvas = forwardRef<HTMLDivElement, Props>(function Canvas({ workspace, settings, dispatch, spaces, flashId }, ref) {
+export const Canvas = forwardRef<HTMLDivElement, Props>(function Canvas({ workspace, settings, dispatch, spaces, flashId, festival, sky }, ref) {
   const t = useT();
   const ask = useConfirm();
   const barRef = useRef<HTMLDivElement>(null);
@@ -438,6 +444,7 @@ export const Canvas = forwardRef<HTMLDivElement, Props>(function Canvas({ worksp
 
   return (
     <div className="canvas" ref={setRefs} onPointerDown={(e) => { if (e.target === e.currentTarget) { setSelected((s) => (s.size ? new Set() : s)); setMenu(null); } }}>
+      {festival && <Festive festival={festival} sky={sky} />}
       {searchBar && (
         // Mentre si scrive la barra passa davanti ai widget; coperta e inattiva diventa trasparente.
         <div className={`fixed-search-anchor${active ? ' raised' : ''}`}>

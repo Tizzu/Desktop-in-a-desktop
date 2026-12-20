@@ -1,3 +1,4 @@
+import { CustomInk } from './CustomInk';
 import { DrawLayer, type Stroke } from './DrawLayer';
 import { registerWidget, type WidgetProps } from './registry';
 import { useT } from '../core/i18n';
@@ -41,6 +42,7 @@ function PostIt({ state, onChange }: WidgetProps<PostItState>) {
             {COLORS.map((c) => (
               <button key={c} className={`dot${c === color ? ' on' : ''}`} style={{ background: c }} aria-label={t('Colour {c}', { c })} onClick={() => setInk(c)} />
             ))}
+            <CustomInk value={color} active={!COLORS.includes(color)} onPick={setInk} />
             <button className="chip" aria-label={t('Undo last stroke')} disabled={strokes.length === 0} onClick={() => onChange({ ...state, strokes: strokes.slice(0, -1) })}>↶</button>
             <button className="chip" aria-label={t('Clear drawing')} disabled={strokes.length === 0} onClick={() => onChange({ ...state, strokes: [] })}>🗑</button>
           </>

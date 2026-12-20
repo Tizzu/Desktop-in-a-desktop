@@ -1,3 +1,4 @@
+import { CustomInk } from './CustomInk';
 import { DrawLayer, type Stroke } from './DrawLayer';
 import { registerWidget, type WidgetProps } from './registry';
 import { useT } from '../core/i18n';
@@ -26,6 +27,12 @@ function Sketch({ state, onChange }: WidgetProps<SketchState>) {
         {CHALKS.map((c) => (
           <button key={c} className={`dot${c === state.ink ? ' on' : ''}`} style={{ background: c }} aria-label={t('Chalk {c}', { c })} onClick={() => onChange({ ...state, ink: c })} />
         ))}
+        <CustomInk
+          value={erasing ? CHALKS[0]! : state.ink}
+          active={!erasing && !CHALKS.includes(state.ink)}
+          // La gomma è il colore della lavagna: un colore scelto uguale al suo diventerebbe una gomma, quindi lo si sposta di un soffio.
+          onPick={(c) => onChange({ ...state, ink: c.toLowerCase() === BOARD ? '#2f4a3d' : c })}
+        />
         <button className={`chip${erasing ? ' on' : ''}`} onClick={() => onChange({ ...state, ink: BOARD })}>{t('Eraser')}</button>
         {SIZES.map((s) => (
           <button key={s} className={`chip${state.size === s && !erasing ? ' on' : ''}`} onClick={() => onChange({ ...state, size: s, ink: erasing ? CHALKS[0]! : state.ink })}>

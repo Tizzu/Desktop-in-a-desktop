@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { closeSettings, dragToolTo, dragWidget, openApp, openSettings, position, settled, widgets } from './helpers';
+import { closeSettings, dragToolTo, dragWidget, flingWidget, openApp, openSettings, position, settled, widgets } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await openApp(page);
@@ -90,7 +90,7 @@ test('un widget lanciato continua a muoversi e resta dentro i bordi', async ({ p
   const canvas = (await page.locator('.canvas').boundingBox())!;
   const start = await position(w);
 
-  await dragWidget(page, w, 360, 0, 6); // gesto rapido, rilascio mentre si muove
+  await flingWidget(page, w, 360); // gesto rapido, rilascio mentre si muove
   const release = await position(w);
   await settled(w);
   const end = await position(w);

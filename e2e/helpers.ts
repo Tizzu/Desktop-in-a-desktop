@@ -75,6 +75,29 @@ export async function dragWidget(page: Page, w: Locator, dx: number, dy: number,
   await page.mouse.up();
 }
 
+/**
+ * Come `dragWidget`, ma il gesto avviene tutto dentro la pagina: un grande spostamento, poi una coda di sei movimenti a
+ * 10 ms l'uno dall'altro (la velocità del lancio si misura su questi), e il rilascio subito dopo l'ultimo. Il lancio parte
+ * solo se il rilascio segue l'ultimo movimento di meno di 80 ms: con due chiamate separate a Playwright, su una macchina
+ * lenta, quel margine può non bastare. `speed` è in px/ms; l'inerzia porta il widget avanti di circa 250 volte tanto (px); sotto 0,3 il lancio non parte.
+ */
+export async function flingWidget(page: Page, w: Locator, dx: number, speed = 0.7) {
+  const box = (await w.locator('.widget-bar').boundingBox())!;
+  const sx = box.x + 40, sy = box.y + box.height / 2;
+  await page.mouse.move(sx, sy);
+  await page.mouse.down();
+  await page.evaluate(async ({ sx, sy, dx, step }) => {
+    const at = (type: string, x: number) => window.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: sy, bubbles: true, buttons: 1 }));
+    const TAIL = 6;
+    at('pointermove', sx + dx - TAIL * step);
+    for (let i = TAIL - 1; i >= 0; i--) {
+      await new Promise((r) => setTimeout(r, 10));
+      at('pointermove', sx + dx - i * step);
+    }
+    at('pointerup', sx + dx); // senza attese: subito dopo l'ultimo movimento
+  }, { sx, sy, dx, step: speed * 10 });
+}
+
 /** Aspetta che la posizione di un widget smetta di cambiare (fine del lancio con inerzia). */
 export async function settled(w: Locator) {
   let prev = JSON.stringify(await position(w));

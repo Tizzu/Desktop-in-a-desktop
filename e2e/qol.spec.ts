@@ -288,6 +288,65 @@ test('countdown: la vista "Time left" mostra giorno, settimana, mese e anno', as
   await expect(w.getByRole('tab', { name: 'Time left' })).toHaveAttribute('aria-selected', 'true'); // la scelta resta
 });
 
+test('snippets: una voce privata mostra solo i pallini, si copia lo stesso e si modifica con il testo vero', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await openApp(page);
+  await seed(page, appData([], { tilt: false }));
+  const w = await addWidget(page, 'Snippets');
+  await w.getByLabel('Title', { exact: true }).fill('Banca');
+  await w.getByLabel('Text', { exact: true }).fill('IT60X0542811101000000123456');
+  await w.getByRole('checkbox', { name: 'Private' }).check();
+  await w.getByRole('button', { name: 'Add' }).click();
+  await expect(w.getByRole('checkbox', { name: 'Private' })).not.toBeChecked(); // il modulo riparte pulito
+  await w.getByLabel('Text', { exact: true }).fill('Via Roma 1');
+  await w.getByRole('button', { name: 'Add' }).click();
+
+  const secret = w.locator('.snip').first();
+  await expect(secret).toContainText('Banca');
+  await expect(secret.getByRole('img', { name: 'Private' })).toHaveText('••••••••');
+  await expect(secret).not.toContainText('IT60');
+  expect(await w.locator('.snip-list').innerHTML()).not.toContain('IT60X0542811101000000123456'); // nemmeno nel DOM
+  await expect(w.locator('.snip').nth(1)).toContainText('Via Roma 1'); // le altre voci restano visibili
+
+  await secret.click();
+  await expect(w.getByRole('status')).toHaveText('Copied!');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('IT60X0542811101000000123456');
+
+  await w.getByRole('button', { name: 'Edit' }).first().click();
+  await expect(w.getByLabel('Text', { exact: true })).toHaveValue('IT60X0542811101000000123456');
+  await expect(w.getByRole('checkbox', { name: 'Private' })).toBeChecked();
+  await w.getByRole('checkbox', { name: 'Private' }).uncheck();
+  await w.getByRole('button', { name: 'Save' }).click();
+  await expect(w.locator('.snip').first()).toContainText('IT60X0542811101000000123456'); // tolto «privato»: si vede
+
+  await w.getByRole('button', { name: 'Edit' }).first().click();
+  await w.getByRole('checkbox', { name: 'Private' }).check();
+  await w.getByRole('button', { name: 'Save' }).click();
+  await page.reload();
+  await page.locator('.drawer-item').first().waitFor();
+  await expect(widgets(page).first().locator('.snip').first().getByRole('img', { name: 'Private' })).toBeVisible(); // resta dopo il ricaricamento
+});
+
+test('snippets: se contengono voci, rimuovere il widget chiede conferma; da vuoto no', async ({ page }) => {
+  await openApp(page);
+  await seed(page, appData([], { tilt: false }));
+  const empty = await addWidget(page, 'Snippets', 400, 250);
+  await empty.getByRole('button', { name: 'Remove widget' }).click(); // vuoto: via subito
+  await expect(widgets(page)).toHaveCount(0);
+
+  const w = await addWidget(page, 'Snippets', 400, 250);
+  await w.getByLabel('Text', { exact: true }).fill('ciao@example.com');
+  await w.getByRole('button', { name: 'Add' }).click();
+  await w.getByRole('button', { name: 'Remove widget' }).click();
+  await expect(confirmBox(page)).toContainText('holds your entries');
+  await answer(page, false);
+  await expect(widgets(page)).toHaveCount(1); // annullato: resta, con la sua voce
+  await expect(w.locator('.snip')).toHaveCount(1);
+  await w.getByRole('button', { name: 'Remove widget' }).click();
+  await answer(page, true);
+  await expect(widgets(page)).toHaveCount(0);
+});
+
 test('snippets: si aggiungono, si copiano con un clic, si modificano e si tolgono', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openApp(page);
@@ -513,7 +572,7 @@ test.describe('novità della versione', () => {
     await openApp(page);
     await seed(page, old(), { keepChangelog: true });
     await expect(dialog(page)).toBeVisible();
-    await expect(dialog(page)).toContainText('Snippets');
+    await expect(dialog(page)).toContainText('New Snippets widget');
     await expect(dialog(page)).toContainText('current');
     await dialog(page).getByRole('button', { name: 'Close' }).click();
     await expect(dialog(page)).toHaveCount(0);

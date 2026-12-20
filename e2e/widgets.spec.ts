@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { addWidget, answer, appData, dragToolTo, openApp, seed, widgets } from './helpers';
+import { addWidget, answer, appData, dragToolTo, openApp, readSaved, seed, widgetAt, widgets } from './helpers';
 
 const reload = async (page: Page) => {
   await page.waitForTimeout(600); // autosave con debounce
@@ -13,6 +13,16 @@ const inkedPixels = (canvas: Locator) =>
     for (let i = 3; i < d.length; i += 4) if (d[i] !== 0) n++;
     return n;
   });
+
+/** Un pulsante della barra del Taccuino: se non è sulla prima riga apre prima la seconda («⋯»). */
+async function fmtButton(w: Locator, name: string) {
+  const b = w.getByRole('button', { name, exact: true });
+  if ((await b.count()) === 0) {
+    const more = w.getByRole('button', { name: 'More formatting', exact: true });
+    if ((await more.getAttribute('aria-expanded')) !== 'true') await more.click();
+  }
+  return b;
+}
 
 test.describe('widget con orologio finto', () => {
   test('timer: avvia, mette in pausa, riprende e scade', async ({ page }) => {
@@ -213,6 +223,189 @@ test.describe('widget', () => {
     await w.locator('.md-item input[type=checkbox]').first().check();
     await w.getByRole('button', { name: 'Write' }).click();
     await expect(w.locator('textarea')).toHaveValue('# Spesa\n- [x] uno\n- [ ] due');
+  });
+
+  test('taccuino: i pulsanti per citazione, numeri, link, codice e linea si vedono in lettura', async ({ page }) => {
+    const w = await addWidget(page, 'Notebook');
+    const area = w.locator('textarea');
+    await area.fill('uno\ndue');
+    await area.press('Control+A');
+    await (await fmtButton(w, 'Numbered list')).click();
+    await expect(area).toHaveValue('1. uno\n2. due');
+    await area.press('Control+A');
+    await (await fmtButton(w, 'Quote')).click();
+    await expect(area).toHaveValue('> uno\n> due');
+    await area.press('Control+A');
+    await (await fmtButton(w, 'Code block')).click();
+    await expect(area).toHaveValue('```\n> uno\n> due\n```');
+    await area.press('Control+End');
+    await (await fmtButton(w, 'Divider')).click();
+    await area.fill('vai al sito');
+    await area.press('Control+A');
+    await (await fmtButton(w, 'Link')).click();
+    await expect(area).toHaveValue('[vai al sito](https://)');
+    await area.fill('[sito](https://example.com)\n\n---\n\n> citato\n\n```\ncodice\n```');
+    await w.getByRole('button', { name: 'Read' }).click();
+    await expect(w.locator('.md a')).toHaveAttribute('href', 'https://example.com');
+    await expect(w.locator('.md hr')).toHaveCount(1);
+    await expect(w.locator('.md blockquote')).toHaveText('citato');
+    await expect(w.locator('.md pre')).toHaveText('codice');
+  });
+
+  test('taccuino: Tab e i pulsanti fanno rientrare gli elenchi, e in lettura si vedono annidati', async ({ page }) => {
+    const w = await addWidget(page, 'Notebook');
+    const area = w.locator('textarea');
+    await area.fill('- uno\n- due\n- tre');
+    await area.click();
+    await area.press('Control+Home');
+    await area.press('ArrowDown');
+    await area.press('Tab');
+    await expect(area).toHaveValue('- uno\n  - due\n- tre');
+    await area.press('Shift+Tab');
+    await expect(area).toHaveValue('- uno\n- due\n- tre');
+    await area.press('Tab');
+    await (await fmtButton(w, 'Indent')).click();
+    await expect(area).toHaveValue('- uno\n    - due\n- tre');
+    await (await fmtButton(w, 'Outdent')).click();
+    await expect(area).toHaveValue('- uno\n  - due\n- tre');
+    // Su una riga che non è un elenco Tab non è intercettato: la riga di testo resta com'è.
+    await area.fill('testo');
+    await area.press('Tab');
+    await expect(area).toHaveValue('testo');
+    await area.fill('- uno\n  - due');
+    await w.getByRole('button', { name: 'Read' }).click();
+    const items = w.locator('.md-item');
+    const pad = await items.evaluateAll((els) => els.map((e) => parseFloat(getComputedStyle(e).paddingLeft)));
+    expect(pad[1]!).toBeGreaterThan(pad[0]!);
+  });
+
+  test('to-do: riordino e rientro da tastiera e col trascinamento, voci fatte e sotto-liste', async ({ page }) => {
+    const w = await addWidget(page, 'To do');
+    const rows = w.locator('.todo-list li');
+    const texts = () => rows.evaluateAll((els) => els.map((e) => e.querySelector('span')!.textContent));
+    const pad = () => rows.evaluateAll((els) => els.map((e) => Math.round(parseFloat(getComputedStyle(e).paddingLeft))));
+    const input = w.getByPlaceholder('Add and press Enter…');
+    for (const t of ['uno', 'due', 'tre']) { await input.fill(t); await input.press('Enter'); }
+
+    // Da tastiera sulla maniglia: su, poi a destra (rientro sotto «uno»)
+    await w.getByRole('button', { name: 'Move tre' }).focus();
+    await page.keyboard.press('ArrowUp');
+    expect(await texts()).toEqual(['uno', 'tre', 'due']);
+    await expect(w.getByRole('button', { name: 'Move tre' })).toBeFocused(); // il focus resta sulla voce spostata
+    await page.keyboard.press('ArrowRight');
+    expect(await pad()).toEqual([0, 18, 0]);
+    await page.keyboard.press('ArrowRight'); // oltre un livello sotto la voce sopra non si va
+    expect(await pad()).toEqual([0, 18, 0]);
+
+    // Trascinando «due» sopra «uno»: va in cima
+    const grip = (await w.getByRole('button', { name: 'Move due' }).boundingBox())!;
+    const first = (await rows.first().boundingBox())!;
+    await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(grip.x + grip.width / 2, first.y + 2, { steps: 6 });
+    await page.mouse.up();
+    expect(await texts()).toEqual(['due', 'uno', 'tre']);
+    expect(await pad()).toEqual([0, 0, 18]);
+
+    // «uno» ha una sotto-voce: cancellarlo chiede conferma e toglie anche «tre»
+    await w.getByRole('button', { name: 'Delete' }).nth(1).click({ force: true });
+    await answer(page, false);
+    expect(await texts()).toEqual(['due', 'uno', 'tre']);
+    // «uno» fatta ma «tre» sotto di lei no: niente da togliere, quindi il pulsante non c'è
+    await rows.nth(1).locator('input[type=checkbox]').check();
+    await expect(w.getByRole('button', { name: 'Remove done' })).toHaveCount(0);
+    // Fatta anche «tre»: si toglie tutto il gruppo, e «due» resta
+    await rows.nth(2).locator('input[type=checkbox]').check();
+    await w.getByRole('button', { name: 'Remove done' }).click();
+    expect(await texts()).toEqual(['due']);
+  });
+
+  test('taccuino: la barra sta su una riga e il resto va sotto «⋯», che sparisce se il widget è largo', async ({ page }) => {
+    await openApp(page);
+    await seed(page, appData([
+      { ...widgetAt('stretto', 'notebook', -130, -230, { text: '', preview: false }), w: 260, h: 260 },
+      { ...widgetAt('largo', 'notebook', -320, 100, { text: '', preview: false }), w: 640, h: 240 },
+    ], { tilt: false }));
+    const narrow = widgets(page).nth(0), wide = widgets(page).nth(1);
+    const bar = (w: Locator) => w.locator('.notebook-bar');
+    // Stretto: la barra non va a capo (resta alta come una riga) e c'è «⋯» con il resto sotto
+    const more = narrow.getByRole('button', { name: 'More formatting', exact: true });
+    await expect(more).toBeVisible();
+    expect((await bar(narrow).boundingBox())!.height).toBeLessThan(50);
+    await expect(narrow.getByRole('button', { name: 'Bold', exact: true })).toBeVisible();
+    await expect(narrow.getByRole('button', { name: 'Divider', exact: true })).toHaveCount(0);
+    await more.click();
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    await expect(narrow.getByRole('button', { name: 'Divider', exact: true })).toBeVisible();
+    await more.click();
+    await expect(narrow.getByRole('button', { name: 'Divider', exact: true })).toHaveCount(0);
+    // Largo: ci sono tutti i pulsanti in prima riga e niente «⋯»
+    await expect(wide.getByRole('button', { name: 'More formatting', exact: true })).toHaveCount(0);
+    await expect(wide.getByRole('button', { name: 'Divider', exact: true })).toBeVisible();
+    expect((await bar(wide).boundingBox())!.height).toBeLessThan(50);
+  });
+
+  test('disegno: un colore a piacere dal selettore, sul post-it e sulla lavagna', async ({ page }) => {
+    const strokeColors = async (type: string) => {
+      await page.waitForTimeout(700); // il salvataggio è con un breve ritardo
+      const w = (await readSaved(page)).workspaces[0].widgets.find((x: { type: string }) => x.type === type);
+      return (w.state.strokes as { c: string }[]).map((s) => s.c);
+    };
+    const scribble = async (w: Locator) => {
+      const b = (await w.locator('.draw-layer').boundingBox())!;
+      await page.mouse.move(b.x + b.width * 0.3, b.y + b.height * 0.3);
+      await page.mouse.down();
+      await page.mouse.move(b.x + b.width * 0.6, b.y + b.height * 0.5, { steps: 4 });
+      await page.mouse.up();
+    };
+
+    const note = await addWidget(page, 'Sticky note', 300, 250);
+    await note.getByRole('button', { name: '✎ Draw' }).click();
+    const picker = note.getByLabel('Custom colour');
+    await picker.fill('#ff00aa');
+    await expect(note.locator('.dot.custom')).toHaveClass(/\bon\b/);
+    await scribble(note);
+    await note.getByRole('button', { name: 'Colour #c0392b' }).click(); // un colore pronto: il pallino personalizzato si spegne
+    await expect(note.locator('.dot.custom')).not.toHaveClass(/\bon\b/);
+    await scribble(note);
+    expect(await strokeColors('postit')).toEqual(['#ff00aa', '#c0392b']);
+
+    const board = await addWidget(page, 'Blackboard', 700, 250);
+    await board.getByLabel('Custom colour').fill('#12ab34');
+    await scribble(board);
+    await board.getByRole('button', { name: 'Eraser' }).click();
+    await expect(board.locator('.dot.custom')).not.toHaveClass(/\bon\b/); // con la gomma non è lui il colore in uso
+    await board.getByLabel('Custom colour').fill('#2F4A3C'); // identico al colore della lavagna: non deve diventare una gomma
+    await expect(board.getByRole('button', { name: 'Eraser' })).not.toHaveClass(/\bon\b/);
+    await scribble(board);
+    const colors = await strokeColors('sketch');
+    expect(colors[0]).toBe('#12ab34');
+    expect(colors[1]).not.toBe('#2f4a3c');
+  });
+
+  test('post-it stretto: i pallini dei colori restano tondi (16 px) e la barra va a capo dentro la nota', async ({ page }) => {
+    await openApp(page);
+    await seed(page, appData([
+      { ...widgetAt('stretta', 'postit', -480, -200, { text: '', strokes: [], mode: 'draw' }), w: 130, h: 180 },
+      { ...widgetAt('media', 'postit', -300, -200, { text: '', strokes: [], mode: 'draw' }), w: 200, h: 180 },
+    ], { tilt: false }));
+    for (let i = 0; i < 2; i++) {
+      const w = widgets(page).nth(i);
+      const box = (await w.boundingBox())!;
+      const dots = w.locator('.postit-tools .dot');
+      expect(await dots.count()).toBe(5); // quattro colori e quello a piacere
+      for (const d of await dots.all()) {
+        const b = (await d.boundingBox())!;
+        expect(Math.round(b.width)).toBe(16);
+        expect(Math.round(b.height)).toBe(16);
+        expect(b.x).toBeGreaterThanOrEqual(box.x); // dentro la nota, anche stretta
+        expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width);
+      }
+      for (const c of await w.locator('.postit-tools > *').all()) {
+        const b = (await c.boundingBox())!;
+        expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
+      }
+    }
   });
 
   test('progresso: barra a mano, poi calcolata dai sotto-task', async ({ page }) => {

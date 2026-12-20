@@ -1,7 +1,19 @@
 /** Novità di ogni versione, dalla più recente. I testi sono in inglese e passano da `t()` (traduzioni in i18n.it.ts). */
-export interface Release { version: string; items: string[] }
+export interface Release { version: string; items: string[]; /** Novità da mettere in risalto, in un riquadro sopra l'elenco. */ highlight?: string }
 
 export const CHANGELOG: Release[] = [
+  {
+    version: '0.9.0',
+    highlight: 'New: festive themes! They are off by default. Turn them on in Settings → Appearance to dress your desk for Halloween, the winter holidays, New Year, Valentine\'s Day and the summer holidays: the festive colours go on top of your current theme and only last for the days of the festival, and a gentle animation can fall behind your widgets. Colours and animation are separate (keep one without the other), and every festival can be switched off.',
+    items: [
+      'To do: reorder items by dragging the ⋮⋮ handle (or with the arrow keys on it), and indent them into up to three levels of sub-items; Remove done only takes away items whose sub-items are all done',
+      'Snippets: mark an entry as Private, so its text shows as dots in the list (a click still copies it, and it stays out of the search)',
+      'Sticky note and Blackboard: pick any colour for your drawing with the new rainbow dot, besides the ready-made ones',
+      'World clock: about 70 cities (in alphabetical order) and a Custom… option to add any place by name and offset from UTC; the meeting planner legend now marks working hours with the same ● dot as the times, whatever the theme',
+      'Clock: choose a style (digital, analog, both or binary), with seconds, date and 12/24-hour time, from the ⚙ that appears when you hover the clock',
+      'Notebook: new toolbar buttons for numbered lists, quotes, links, code blocks and dividers, plus nested lists (Tab and Shift+Tab, or the indent buttons), all shown when you switch to Read. The toolbar now stays on one row, and what does not fit opens under a ⋯ button',
+    ],
+  },
   {
     version: '0.8.1',
     items: [

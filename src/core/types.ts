@@ -1,3 +1,4 @@
+import type { SummerSky } from './festivals';
 import type { Lang } from './i18n';
 import { DEFAULT_PALETTE_KEY, DEFAULT_PRIVACY_KEY } from './shortcut';
 
@@ -75,6 +76,14 @@ export interface Settings {
   searchBar: boolean;
   /** Palette dell'interfaccia; 'system' segue l'accento del sistema (CSS `AccentColor`). */
   theme: ThemeId;
+  /** Feste: colori a tema durante i giorni della festa, sopra la palette scelta. Spenti di partenza. */
+  festiveColors: boolean;
+  /** Feste: particelle che cadono (o salgono) dietro i widget durante la festa. Indipendente dai colori. */
+  festiveEffects: boolean;
+  /** Feste escluse (id di `core/festivals.ts`): per queste non scatta né il tema né l'animazione. */
+  festivalsOff: string[];
+  /** Vacanze estive: sole di giorno e luna di notte ('auto'), o sempre uno dei due. */
+  summerSky: SummerSky;
   /** Lingua dell'interfaccia. */
   language: Lang;
   /** Suoni (campane calme) quando un timer finisce. */
@@ -102,7 +111,7 @@ export interface Settings {
 /** Minuti di inattività tra cui scegliere per la modalità privacy (0 = mai). */
 export const PRIVACY_IDLE_MINUTES = [0, 1, 2, 5, 10, 15, 30];
 
-export const DEFAULT_SETTINGS: Settings = { language: 'en', tilt: 1, physics: true, drawerStyle: 'tucked', categories: true, searchBar: false, searchKey: '\\', theme: 'warm', tourDone: false, timerSound: true, seenVersion: '', paletteKey: DEFAULT_PALETTE_KEY, privacyKey: DEFAULT_PRIVACY_KEY, privacyNotice: 'center', privacyOnLeave: false, privacyIdle: 0, activeCategory: 'all', hiddenWidgets: [] };
+export const DEFAULT_SETTINGS: Settings = { language: 'en', tilt: 1, physics: true, drawerStyle: 'tucked', categories: true, searchBar: false, searchKey: '\\', theme: 'warm', festiveColors: false, festiveEffects: false, festivalsOff: [], summerSky: 'auto', tourDone: false, timerSound: true, seenVersion: '', paletteKey: DEFAULT_PALETTE_KEY, privacyKey: DEFAULT_PRIVACY_KEY, privacyNotice: 'center', privacyOnLeave: false, privacyIdle: 0, activeCategory: 'all', hiddenWidgets: [] };
 
 /** Un widget tolto di recente: si può rimettere dalle impostazioni (Dati). */
 export interface TrashedWidget {

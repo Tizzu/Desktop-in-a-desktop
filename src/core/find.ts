@@ -16,7 +16,9 @@ export function widgetText(state: unknown): string {
       size += t.length;
     } else if (Array.isArray(v)) v.forEach((x) => walk(x, depth + 1));
     else if (v && typeof v === 'object') {
-      for (const [k, x] of Object.entries(v)) if (k !== 'id' && k !== 'progress') walk(x, depth + 1);
+      // Una voce privata (`secret`, come negli Snippets) non va cercata né mostrata nei risultati: il suo testo resta fuori.
+      const hidden = (v as { secret?: unknown }).secret === true ? 'text' : '';
+      for (const [k, x] of Object.entries(v)) if (k !== 'id' && k !== 'progress' && k !== hidden) walk(x, depth + 1);
     }
   };
   walk(state, 0);

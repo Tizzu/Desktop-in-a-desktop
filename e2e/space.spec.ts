@@ -520,13 +520,13 @@ test.describe('informazioni e novità', () => {
     await expect(dialog(page)).toContainText(`v${version}`);
     await expect(dialog(page)).toContainText('v0.4.0'); // uscita dopo la 0.3.0, che era l'ultima vista
     await expect(dialog(page)).not.toContainText('v0.3.0');
-    await expect(dialog(page)).not.toContainText('Snippets'); // è della 0.3.0
+    await expect(dialog(page)).not.toContainText('New Snippets widget'); // è della 0.3.0 (la parola «Snippets» da sola compare anche in voci più recenti)
 
     const toggle = dialog(page).getByRole('button', { name: 'Show older versions' });
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await toggle.click();
     await expect(dialog(page)).toContainText('v0.3.0');
-    await expect(dialog(page)).toContainText('Snippets');
+    await expect(dialog(page)).toContainText('New Snippets widget');
     await expect(dialog(page).getByRole('button', { name: 'Hide older versions' })).toHaveAttribute('aria-expanded', 'true');
     await dialog(page).getByRole('button', { name: 'Hide older versions' }).click();
     await expect(dialog(page)).not.toContainText('v0.3.0');

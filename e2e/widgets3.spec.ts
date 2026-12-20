@@ -126,6 +126,70 @@ test.describe('widget nuovi (0.8.0)', () => {
     await expect(w.getByLabel('City to start from')).toHaveCount(0);
   });
 
+  test('orologio mondiale: la legenda usa lo stesso pallino che segna l\'orario di lavoro, in qualunque tema', async ({ page }) => {
+    await page.clock.install({ time: new Date(2026, 11, 4, 10, 0, 0) });
+    await fresh(page);
+    const w = await addWidget(page, 'World clock');
+    await w.getByRole('tab', { name: 'Meeting planner' }).click();
+    await w.getByLabel('City to start from').selectOption('Europe/Rome');
+    await w.getByLabel('Time', { exact: true }).fill('15:00');
+    const hint = w.locator('.world-hint');
+    await expect(hint).toContainText('Working hours (9–18)');
+    await expect(hint).not.toContainText('Green');
+    // Il pallino della legenda ha lo stesso colore di quello accanto agli orari di lavoro
+    const color = (loc: ReturnType<typeof w.locator>, pseudo?: string) => loc.evaluate((el, ps) => getComputedStyle(el, ps ?? null).color, pseudo);
+    expect(await color(hint.locator('.world-dot'))).toBe(await color(w.locator('li.work strong').first(), '::before'));
+  });
+
+  test('orologio mondiale: tante città in ordine alfabetico, e un posto scelto a mano con il suo scarto dal UTC', async ({ page }) => {
+    await page.clock.install({ time: new Date(2026, 11, 4, 10, 0, 0) });
+    await fresh(page);
+    const w = await addWidget(page, 'World clock');
+    const add = w.getByLabel('Add city');
+    const names = await add.locator('option').allTextContents();
+    expect(names.length).toBeGreaterThan(60);
+    expect(names).toContain('Paris');
+    expect(names).toContain('Kathmandu');
+    const cities = names.slice(1, -1); // senza «+ Add city…» e «Custom…»
+    expect(cities).toEqual([...cities].sort((a, b) => a.localeCompare(b, 'en')));
+    expect(names.at(-1)).toBe('Custom…');
+
+    await add.selectOption({ label: 'Paris' });
+    await expect(w.locator('li', { hasText: 'Paris' })).toHaveCount(1);
+    await expect(add.locator('option', { hasText: 'Paris' })).toHaveCount(0); // già aggiunta
+
+    // Custom…: nome e scarto
+    await add.selectOption({ label: 'Custom…' });
+    const name = w.getByLabel('City name');
+    await expect(name).toBeVisible();
+    await expect(w.getByRole('button', { name: 'Add', exact: true })).toBeDisabled(); // senza nome non si aggiunge
+    await name.fill('Casa di Anna');
+    await w.getByLabel('Offset from UTC').selectOption('+05:45');
+    await w.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(name).toHaveCount(0); // il modulo si chiude
+    await expect(w.locator('li', { hasText: 'Casa di Anna' })).toHaveCount(1);
+
+    // Il pianificatore la usa come ogni altra: 15:00 a Roma (UTC+1 d'inverno) = 19:45 a UTC+5:45
+    await w.getByRole('tab', { name: 'Meeting planner' }).click();
+    await w.getByLabel('City to start from').selectOption('Europe/Rome');
+    await w.getByLabel('Time', { exact: true }).fill('15:00');
+    await expect(w.locator('li', { hasText: 'Casa di Anna' }).locator('strong')).toHaveText('19:45');
+    await expect(w.locator('li', { hasText: 'Paris' }).locator('strong')).toHaveText('15:00');
+    // ...e si può usare come punto di partenza
+    await w.getByLabel('City to start from').selectOption({ label: 'Casa di Anna' });
+    await w.getByLabel('Time', { exact: true }).fill('08:00');
+    await expect(w.locator('li', { hasText: 'Rome' }).locator('strong')).toHaveText('03:15');
+
+    // Resta dopo il ricaricamento, e si toglie come le altre
+    await page.waitForTimeout(700);
+    await page.reload();
+    await page.locator('.drawer-item').first().waitFor();
+    const again = widgets(page).first();
+    await expect(again.locator('li', { hasText: 'Casa di Anna' })).toHaveCount(1);
+    await again.getByRole('button', { name: 'Remove Casa di Anna' }).click();
+    await expect(again.locator('li', { hasText: 'Casa di Anna' })).toHaveCount(0);
+  });
+
   test('lavagna: la matrice smista le carte per quadrante, ✓ le manda in Fatto', async ({ page }) => {
     await fresh(page);
     const w = await addWidget(page, 'Board', 300, 260);

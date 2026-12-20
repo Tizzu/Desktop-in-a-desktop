@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import { browser } from 'wxt/browser';
 import { Canvas, stopAllFlights } from './components/Canvas';
 import { Palette } from './components/Palette';
@@ -14,6 +14,7 @@ import { PrivacyVeil } from './components/PrivacyVeil';
 import { Tour } from './components/Tour';
 import { LangContext, translate } from './core/i18n';
 import { createHistory } from './core/history';
+import { activeFestival, skyAt, FESTIVALS, getFestivalPreview, subscribeFestivalPreview } from './core/festivals';
 import { matchesShortcut } from './core/shortcut';
 import { buildTemplate, listTemplates, templateFromSpace } from './core/templates';
 import type { Desk } from './core/store';
@@ -134,6 +135,29 @@ export function App() {
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem('theme', theme); } catch { /* storage non disponibile */ }
   }, [theme, ready]);
+
+  // Feste: la data e l'ora si riguardano ogni cinque minuti (una scheda lasciata aperta passa la mezzanotte, e il sole la sera lascia il posto alla luna). Colori e animazione sono scelte
+  // separate; il valore dei colori è replicato in localStorage come il tema, per il primo disegno.
+  const [dayTick, setDayTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setDayTick((n) => n + 1), 300_000);
+    return () => clearInterval(id);
+  }, []);
+  const { festiveColors, festiveEffects, festivalsOff } = data.settings;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- dayTick fa solo rileggere la data
+  const naturalFestival = useMemo(() => (festiveColors || festiveEffects ? activeFestival(new Date(), festivalsOff) : null), [festiveColors, festiveEffects, festivalsOff, dayTick]);
+  // Un'anteprima forzata (strumenti locali) vale su tutto, a prescindere da date e impostazioni.
+  const forced = useSyncExternalStore(subscribeFestivalPreview, getFestivalPreview, () => null);
+  const festival = (forced && FESTIVALS.find((f) => f.id === forced)) || naturalFestival;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- dayTick fa solo rileggere l'ora
+  const sky = useMemo(() => skyAt(new Date(), data.settings.summerSky), [data.settings.summerSky, dayTick]);
+  const festivalColors = forced || festiveColors ? festival?.id : undefined;
+  useEffect(() => {
+    if (!ready) return;
+    if (festivalColors) document.documentElement.dataset.festival = festivalColors;
+    else delete document.documentElement.dataset.festival;
+    try { festivalColors ? localStorage.setItem('festival', festivalColors) : localStorage.removeItem('festival'); } catch { /* storage non disponibile */ }
+  }, [festivalColors, ready]);
 
   // La lingua vale anche fuori dalla pagina: l'attributo lang, la copia in localStorage (messaggio d'errore al primo
   // disegno) e quella in storage.local, che il service worker legge per le notifiche.
@@ -271,6 +295,8 @@ export function App() {
         settings={data.settings}
         dispatch={dispatch}
         flashId={flash}
+        festival={forced || festiveEffects ? festival : null}
+        sky={sky}
         spaces={[...data.workspaces].filter((w) => w.id !== active.id).sort((a, b) => a.order - b.order).map(({ id, name }) => ({ id, name }))}
       />
       <div className="bottom-bar">

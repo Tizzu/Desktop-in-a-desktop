@@ -299,9 +299,13 @@ test.describe('modelli di spazio', () => {
     await page.getByRole('button', { name: 'Delete template Space 1' }).click();
     await expect(confirmBox(page)).toContainText('Delete the template');
     await answer(page, false);
+    // Il mouse è andato sulla finestra di conferma, quindi il riquadro si chiude da sé dopo una breve attesa: si riapre
+    // (altrimenti il test dipende da quanto è veloce la macchina).
+    await openList(page);
     await expect(page.getByRole('menuitem', { name: /Space 1/ })).toBeVisible();
     await page.getByRole('button', { name: 'Delete template Space 1' }).click();
     await answer(page, true);
+    await openList(page);
     await expect(page.getByRole('menuitem', { name: /Space 1/ })).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Back' }).click();

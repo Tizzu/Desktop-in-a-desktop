@@ -193,6 +193,14 @@ describe('ricerca tra i widget', () => {
     const t = widgetText({ items: [{ id: '3f2b8c1e-aaaa-bbbb-cccc-111122223333', text: 'chiamare Anna', n: 5 }], img: 'data:image/png;base64,AAAA', title: 'Spesa' });
     expect(t).toBe('chiamare Anna Spesa');
   });
+  it('il testo di una voce privata non si estrae né si trova, il suo titolo sì', () => {
+    const state = { items: [{ id: 'a', title: 'Banca', text: 'IBAN-segretissimo', secret: true }, { id: 'b', title: 'Casa', text: 'Via Roma 1' }] };
+    expect(widgetText(state)).toBe('Banca Casa Via Roma 1');
+    const s = start([w('s', { type: 'snippets', state })]);
+    expect(findWidgets(s, 'segretissimo', (t) => t)).toEqual([]);
+    expect(findWidgets(s, 'banca', (t) => t).map((f) => f.id)).toEqual(['s']);
+    expect(findWidgets(s, 'via roma', (t) => t).map((f) => f.id)).toEqual(['s']);
+  });
   it('trova per testo o nome, senza badare a maiuscole e accenti, in tutti gli spazi', () => {
     let s = start([w('a', { type: 'todo', state: { items: [{ id: 'x', text: 'Chiamare Anna perché sì', done: false }] } }), w('b', { type: 'clock' })]);
     s = { ...s, workspaces: [...s.workspaces, { id: 'w2', name: 'due', order: 1, widgets: [w('c', { type: 'postit', state: { text: 'anna ha detto' } })], links: [] }] };

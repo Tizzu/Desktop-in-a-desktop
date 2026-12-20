@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type Dispatch, type KeyboardEvent as React
 import { LANGUAGES, isLang, useT } from '../core/i18n';
 import type { Action } from '../core/store';
 import { THEMES } from '../core/themes';
+import { FESTIVALS, nextFestival, type SummerSky } from '../core/festivals';
 import { DEFAULT_PALETTE_KEY, DEFAULT_PRIVACY_KEY, DEFAULT_SHORTCUT } from '../core/shortcut';
 import { appVersion } from '../core/version';
 import { exportFileName, exportJson, exportText, readImport, readImportText, type ImportResult } from '../core/backup';
@@ -46,6 +47,73 @@ const Check = ({ label, checked, onChange }: { label: string; checked: boolean; 
   </label>
 );
 
+/** Temi per le feste: i due interruttori, una riga di stato e una scheda per festa. */
+function Festive({ settings, set }: SectionProps) {
+  const t = useT();
+  const anyOn = settings.festiveColors || settings.festiveEffects;
+  const next = nextFestival(new Date(), settings.festivalsOff);
+  const status = !next
+    ? t('Every festival is switched off')
+    : next.days === 0
+      ? t('Right now: {name}', { name: t(next.festival.label).replace(/ \(.*\)$/, '') })
+      : next.days === 1
+        ? t('Next: {name}, tomorrow', { name: t(next.festival.label).replace(/ \(.*\)$/, '') })
+        : t('Next: {name}, in {n} days', { name: t(next.festival.label).replace(/ \(.*\)$/, ''), n: next.days });
+  const options = [
+    { key: 'festiveColors' as const, icon: '🎨', title: 'Festive colours', text: 'The festival\'s palette goes on top of your theme, only on the days of the festival.' },
+    { key: 'festiveEffects' as const, icon: '✨', title: 'Festive animation', text: 'A gentle animation plays behind your widgets.' },
+  ];
+  return (
+    <section className="festive">
+      <h4 className="set-sub">{t('Festive themes')}</h4>
+      <p className="set-hint">{t('Dress the desk up for a few days a year. Colours and animation are independent: keep either, both or neither, and switch off any festival you do not care for.')}</p>
+      <div className="festive-opts">
+        {options.map((o) => (
+          <label key={o.key} className={`festive-opt${settings[o.key] ? ' on' : ''}`}>
+            <span className="festive-icon" aria-hidden>{o.icon}</span>
+            <span className="festive-text"><b>{t(o.title)}</b><small>{t(o.text)}</small></span>
+            <input type="checkbox" aria-label={t(o.title)} checked={settings[o.key]} onChange={(e) => set({ [o.key]: e.target.checked })} />
+          </label>
+        ))}
+      </div>
+      <p className="festive-status" role="status">{status}</p>
+      <div className="festive-label">{t('Festivals')}</div>
+      <div className="festive-grid">
+        {FESTIVALS.map((f) => {
+          const on = !settings.festivalsOff.includes(f.id);
+          const [, name = t(f.label), dates = ''] = /^(.*?) \((.*)\)$/.exec(t(f.label)) ?? [];
+          return (
+            <div key={f.id} className={`festive-card${on && anyOn ? '' : ' off'}${f.id === 'summer' ? ' wide' : ''}`}>
+              <label className="festive-head">
+                <span className="festive-icon" aria-hidden>{f.icon}</span>
+                <span className="festive-text"><b>{name}</b><small>{dates}</small><em>{t(f.blurb)}</em></span>
+                <input
+                  type="checkbox"
+                  aria-label={t(f.label)}
+                  checked={on}
+                  disabled={!anyOn}
+                  onChange={(e) => set({ festivalsOff: e.target.checked ? settings.festivalsOff.filter((x) => x !== f.id) : [...settings.festivalsOff, f.id] })}
+                />
+              </label>
+              {/* Sotto-opzione delle vacanze estive: ha senso solo se l'animazione è accesa e la festa non è esclusa. */}
+              {f.id === 'summer' && settings.festiveEffects && on && (
+                <label className="festive-sub">
+                  {t('Sky')}
+                  <select value={settings.summerSky} onChange={(e) => set({ summerSky: e.target.value as SummerSky })}>
+                    <option value="auto">{t('Sun by day, moon by night')}</option>
+                    <option value="sun">{t('Always the sun')}</option>
+                    <option value="moon">{t('Always the moon')}</option>
+                  </select>
+                </label>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 function Appearance({ settings, set }: SectionProps) {
   const t = useT();
   return (
@@ -88,6 +156,7 @@ function Appearance({ settings, set }: SectionProps) {
         <output className="set-value">{Math.round(settings.tilt * 100)}%</output>
       </div>
       <p className="set-hint">{t('How much widgets lean, up to the angles they were given. Each space can set its own with the ⚙ next to its name; each widget can be tilted by hand with the small tab at its bottom-left corner.')}</p>
+      <Festive settings={settings} set={set} />
     </>
   );
 }

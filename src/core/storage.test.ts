@@ -21,6 +21,15 @@ describe('storage', () => {
     expect(await s.load()).toEqual(data);
   });
 
+  it('feste: spente di partenza; valori strani tornano al predefinito, le feste sconosciute o ripetute si scartano', () => {
+    const mk = (settings: unknown) => migrate({ version: 3, activeWorkspaceId: 'a', settings, workspaces: [{ id: 'a', name: 'x', order: 0, widgets: [] }] } as never).settings;
+    expect(mk({})).toMatchObject({ festiveColors: false, festiveEffects: false, festivalsOff: [] });
+    expect(mk({ festiveColors: 'sì', festiveEffects: 1, festivalsOff: 'natale' })).toMatchObject({ festiveColors: false, festiveEffects: false, festivalsOff: [] });
+    expect(mk({ summerSky: 'luna' })).toMatchObject({ summerSky: 'auto' });
+    expect(mk({ summerSky: 'moon' })).toMatchObject({ summerSky: 'moon' });
+    expect(mk({ festiveColors: true, festivalsOff: ['summer', 'summer', 'easter', 'carnevale', 4] })).toMatchObject({ festiveColors: true, festivalsOff: ['summer'] });
+  });
+
   it('migra i dati v1 aggiungendo settings e rotazione', () => {
     const v1: any = {
       version: 1,
@@ -29,7 +38,7 @@ describe('storage', () => {
     };
     const m = migrate(v1);
     expect(m.version).toBe(4);
-    expect(m.settings).toEqual({ language: 'en', tilt: 1, physics: true, drawerStyle: 'tucked', categories: true, searchBar: false, searchKey: '\\', theme: 'warm', tourDone: true, timerSound: true, seenVersion: '', paletteKey: 'Ctrl+Shift+k', privacyKey: 'Ctrl+Shift+h', privacyNotice: 'center', privacyOnLeave: false, privacyIdle: 0, activeCategory: 'all', hiddenWidgets: [] });
+    expect(m.settings).toEqual({ language: 'en', tilt: 1, physics: true, drawerStyle: 'tucked', categories: true, searchBar: false, searchKey: '\\', theme: 'warm', festiveColors: false, festiveEffects: false, festivalsOff: [], summerSky: 'auto', tourDone: true, timerSound: true, seenVersion: '', paletteKey: 'Ctrl+Shift+k', privacyKey: 'Ctrl+Shift+h', privacyNotice: 'center', privacyOnLeave: false, privacyIdle: 0, activeCategory: 'all', hiddenWidgets: [] });
     expect(m.workspaces[0]!.widgets[0]!.rot).toBe(0);
   });
 
